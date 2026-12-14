@@ -1,0 +1,44 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables
+.env
+.env.*
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Application data
+uploads/
+reports/
+temp/
+*.duckdb
+*.duckdb.wal
+
+# Logs
+*.log
+
+# Local datasets
+*.csv
+*.xlsx
+*.xls
+
+# Keep public example datasets
+!examples/*.csv
+!examples/*.xlsx
