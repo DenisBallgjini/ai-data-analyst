@@ -1,9 +1,12 @@
 """Deterministic analytical tools for DataAI."""
 
+import json
 import math
 import time
 
 import pandas as pd
+
+from config import DEFAULT_RESULT_LIMIT
 
 from dataai.profiling import (
     detect_column_type,
@@ -11,10 +14,16 @@ from dataai.profiling import (
     safe_number,
 )
 
+from dataai.sql_engine import DataEngine, SQLEngineError
+
 
 class AnalysisError(ValueError):
     """Raised when an analytical operation cannot be performed."""
 
+
+# --------------------------------------------------
+# Supported analytical operations
+# --------------------------------------------------
 
 DESCRIBE_OPERATIONS = {
     "summary",
@@ -38,6 +47,10 @@ GENERAL_OPERATIONS = {
     "unique",
 }
 
+
+# --------------------------------------------------
+# Column validation
+# --------------------------------------------------
 
 def validate_column(
     df: pd.DataFrame,
@@ -73,6 +86,10 @@ def validate_numeric_column(
             "for numerical calculations."
         )
 
+
+# --------------------------------------------------
+# Numerical operations
+# --------------------------------------------------
 
 def calculate_numeric_operation(
     series: pd.Series,
@@ -123,6 +140,10 @@ def calculate_numeric_operation(
 
     return safe_number(result)
 
+
+# --------------------------------------------------
+# Tool 01 — Descriptive statistics
+# --------------------------------------------------
 
 def describe(
     df: pd.DataFrame,
@@ -228,6 +249,122 @@ def describe(
             "total_rows": total_rows,
             "valid_count": valid_count,
             "missing_count": missing_count,
+            "execution_time_ms": round(execution_time, 3),
+        },
+        "warnings": warnings,
+    }
+
+
+# --------------------------------------------------
+# Tool 02 — Aggregation and ranking
+# --------------------------------------------------
+
+def aggregate(
+    df: pd.DataFrame,
+    group_by: str,
+    metric: str,
+    operation: str = "sum",
+    sort: str = "descending",
+    limit: int = DEFAULT_RESULT_LIMIT,
+) -> dict:
+    """Perform grouped aggregation and ranking using DuckDB."""
+
+    start_time = time.perf_counter()
+
+    validate_column(df, group_by)
+    validate_column(df, metric)
+
+    if group_by == metric:
+        raise AnalysisError(
+            "Grouping and metric columns must be different."
+        )
+
+    if operation != "count":
+        validate_numeric_column(df, metric)
+
+    group_type = detect_column_type(df[group_by])
+
+    if group_type == "empty":
+        raise AnalysisError(
+            f"Grouping column '{group_by}' contains no usable values."
+        )
+
+    warnings = []
+
+    missing_groups = int(df[group_by].isna().sum())
+
+    missing_metrics = int(
+        (
+            df[group_by].notna()
+            & df[metric].isna()
+        ).sum()
+    )
+
+    if missing_groups > 0:
+        warnings.append(
+            f"{missing_groups:,} records were excluded because "
+            f"'{group_by}' contains missing values."
+        )
+
+    if missing_metrics > 0:
+        warnings.append(
+            f"{missing_metrics:,} missing values in '{metric}' "
+            "were excluded from metric calculations."
+        )
+
+    total_groups = int(df[group_by].nunique(dropna=True))
+
+    try:
+        with DataEngine(df) as engine:
+            result_df = engine.aggregate(
+                group_by=group_by,
+                metric=metric,
+                operation=operation,
+                sort=sort,
+                limit=limit,
+            )
+
+    except SQLEngineError as exc:
+        raise AnalysisError(str(exc)) from exc
+
+    if result_df.empty:
+        raise AnalysisError(
+            "No records are available for this aggregation."
+        )
+
+    # Convert Pandas and NumPy types to JSON-compatible values.
+    records = json.loads(
+        result_df.to_json(
+            orient="records",
+            date_format="iso",
+            double_precision=15,
+        )
+    )
+
+    # Normalize numerical precision.
+    for record in records:
+        value = record["metric_value"]
+
+        if isinstance(value, float):
+            record["metric_value"] = safe_number(value)
+
+    execution_time = (
+        time.perf_counter() - start_time
+    ) * 1000
+
+    return {
+        "tool": "aggregate",
+        "group_by": group_by,
+        "metric": metric,
+        "operation": operation,
+        "sort": sort,
+        "limit": limit,
+        "result": records,
+        "metadata": {
+            "total_rows": int(len(df)),
+            "total_groups": total_groups,
+            "returned_groups": len(records),
+            "truncated": total_groups > len(records),
             "execution_time_ms": round(execution_time, 3),
         },
         "warnings": warnings,

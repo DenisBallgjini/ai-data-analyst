@@ -270,6 +270,76 @@ class DataEngine:
             "memory_limit": str(row["memory_limit"]),
         }
 
+    def aggregate(
+        self,
+        group_by: str,
+        metric: str,
+        operation: str = "sum",
+        sort: str = "descending",
+        limit: int = DEFAULT_RESULT_LIMIT,
+    ) -> pd.DataFrame:
+        """Group, aggregate and rank dataset records."""
+
+        group_column = self._quote_column(group_by)
+        metric_column = self._quote_column(metric)
+
+        if group_by == metric:
+            raise SQLEngineError(
+                "Grouping and metric columns must be different."
+            )
+
+        operations = {
+            "sum": "SUM",
+            "mean": "AVG",
+            "count": "COUNT",
+            "min": "MIN",
+            "max": "MAX",
+            "median": "MEDIAN",
+        }
+
+        sort_directions = {
+            "ascending": "ASC",
+            "descending": "DESC",
+        }
+
+        if (
+            not isinstance(operation, str)
+            or operation not in operations
+        ):
+            raise SQLEngineError(
+                f"Unsupported aggregation operation: '{operation}'."
+            )
+
+        if (
+            not isinstance(sort, str)
+            or sort not in sort_directions
+        ):
+            raise SQLEngineError(
+                "Sort direction must be ascending or descending."
+            )
+
+        limit = self._validate_limit(limit)
+
+        sql_operation = operations[operation]
+        sql_direction = sort_directions[sort]
+
+        query = f"""
+            SELECT
+                {group_column} AS group_value,
+                {sql_operation}({metric_column}) AS metric_value,
+                COUNT(*) AS record_count,
+                COUNT({metric_column}) AS valid_count
+            FROM dataset
+            WHERE {group_column} IS NOT NULL
+            GROUP BY {group_column}
+            ORDER BY
+                metric_value {sql_direction} NULLS LAST,
+                group_value ASC
+            LIMIT ?
+        """
+
+        return self._execute(query, [limit])
+
     def close(self) -> None:
         """Close the database connection and release resources."""
 
