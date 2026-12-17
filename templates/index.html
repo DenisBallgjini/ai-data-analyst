@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="theme-color" content="#080F1A">
+
+    <meta
+        name="description"
+        content="DataAI — Local-first intelligent data analysis."
+    >
+
+    <title>{{ app_name }} — {{ app_description }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <script
+        defer
+        src="{{ url_for('static', filename='vendor/plotly.min.js') }}"
+    ></script>
+
+    <script
+        defer
+        src="{{ url_for('static', filename='js/app.js') }}"
+    ></script>
+</head>
+
+<body>
+
+<!-- ====================================================
+     SVG ICON LIBRARY
+===================================================== -->
+
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    class="svg-library"
+    aria-hidden="true"
+    width="0"
+    height="0"
+>
+
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+        <path d="M3 19V12H7V19H3Z"/>
+        <path d="M10 19V7H14V19H10Z"/>
+        <path d="M17 19V3H21V19H17Z"/>
+    </symbol>
+
+    <symbol id="icon-dashboard" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </symbol>
+
+    <symbol id="icon-database" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="5" rx="8" ry="3"/>
+        <path d="M4 5V19C4 23 20 23 20 19V5"/>
+        <path d="M4 12C4 16 20 16 20 12"/>
+    </symbol>
+
+    <symbol id="icon-chart" viewBox="0 0 24 24">
+        <path d="M3 3V21H21"/>
+        <path d="M7 15L11 10L15 13L21 6"/>
+    </symbol>
+
+    <symbol id="icon-history" viewBox="0 0 24 24">
+        <path d="M3 12A9 9 0 1 0 6 5"/>
+        <path d="M3 4V10H9"/>
+        <path d="M12 7V12L16 14"/>
+    </symbol>
+
+    <symbol id="icon-file" viewBox="0 0 24 24">
+        <path d="M14 2H6A2 2 0 0 0 4 4V20A2 2 0 0 0 6 22H18A2 2 0 0 0 20 20V8Z"/>
+        <path d="M14 2V8H20"/>
+        <path d="M8 13H16M8 17H16"/>
+    </symbol>
+
+    <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M12 16V3"/>
+        <path d="M6 9L12 3L18 9"/>
+        <path d="M4 16V20A1 1 0 0 0 5 21H19A1 1 0 0 0 20 20V16"/>
+    </symbol>
+
+    <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3V16"/>
+        <path d="M6 10L12 16L18 10"/>
+        <path d="M4 16V20A1 1 0 0 0 5 21H19A1 1 0 0 0 20 20V16"/>
+    </symbol>
+
+    <symbol id="icon-sparkles" viewBox="0 0 24 24">
+        <path d="M10 3L12.5 9.5L19 12L12.5 14.5L10 21L7.5 14.5L1 12L7.5 9.5Z"/>
+        <path d="M19 2V8M16 5H22"/>
+        <path d="M20 16V20M18 18H22"/>
+    </symbol>
+
+    <symbol id="icon-arrow" viewBox="0 0 24 24">
+        <path d="M4 12H20"/>
+        <path d="M13 5L20 12L13 19"/>
+    </symbol>
+
+    <symbol id="icon-columns" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M9 4V20M15 4V20"/>
+    </symbol>
+
+    <symbol id="icon-rows" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M3 9H21M3 15H21"/>
+    </symbol>
+
+    <symbol id="icon-warning" viewBox="0 0 24 24">
+        <path d="M12 3L22 20H2L12 3Z"/>
+        <path d="M12 9V13M12 17H12.01"/>
+    </symbol>
+
+    <symbol id="icon-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M8 12L11 15L16 9"/>
+    </symbol>
+
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7V12L16 14"/>
+    </symbol>
+
+    <symbol id="icon-cpu" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="2"/>
+        <rect x="9" y="9" width="6" height="6" rx="1"/>
+        <path d="M9 2V5M15 2V5M9 19V22M15 19V22"/>
+        <path d="M2 9H5M2 15H5M19 9H22M19 15H22"/>
+    </symbol>
+
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 2L20 5V11C20 16 17 20 12 22C7 20 4 16 4 11V5Z"/>
+        <path d="M8 12L11 15L16 9"/>
+    </symbol>
+
+    <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M6 6L18 18M6 18L18 6"/>
+    </symbol>
+
+    <symbol id="icon-menu" viewBox="0 0 24 24">
+        <path d="M3 6H21M3 12H21M3 18H21"/>
+    </symbol>
+
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M3 6H21"/>
+        <path d="M9 6V3H15V6"/>
+        <path d="M5 6L6 21H18L19 6"/>
+        <path d="M10 10V17M14 10V17"/>
+    </symbol>
+
+    <symbol id="icon-chevron" viewBox="0 0 24 24">
+        <path d="M9 6L15 12L9 18"/>
+    </symbol>
+
+    <symbol id="icon-activity" viewBox="0 0 24 24">
+        <path d="M2 12H7L10 4L14 20L17 12H22"/>
+    </symbol>
+
+    <symbol id="icon-table" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M3 9H21M3 14H21M10 9V20"/>
+    </symbol>
+
+    <symbol id="icon-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 11V16M12 7H12.01"/>
+    </symbol>
+
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+        <path d="M20 11A8 8 0 1 0 18 17"/>
+        <path d="M20 4V11H13"/>
+    </symbol>
+
+</svg>
+
+
+<!-- ====================================================
+     APPLICATION LAYOUT
+===================================================== -->
+
+<div class="app-shell">
+
+    <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        hidden
+    ></div>
+
+
+    <!-- ================================================
+         SIDEBAR
+    ================================================= -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-header">
+
+            <a class="brand" href="/" aria-label="DataAI home">
+
+                <span class="brand-icon">
+                    <svg class="icon">
+                        <use href="#icon-logo"></use>
+                    </svg>
+                </span>
+
+                <span class="brand-name">
+                    Data<span>AI</span>
+                </span>
+
+            </a>
+
+            <button
+                class="icon-button mobile-only"
+                id="closeSidebar"
+                type="button"
+                aria-label="Close navigation"
+            >
+                <svg class="icon">
+                    <use href="#icon-close"></use>
+                </svg>
+            </button>
+
+        </div>
+
+        <div class="sidebar-content">
+
+            <div class="navigation-label">
+                Workspace
+            </div>
+
+            <nav class="navigation" aria-label="Main navigation">
+
+                <button
+                    class="nav-item active"
+                    type="button"
+                    data-page="overview"
+                    aria-current="page"
+                >
+                    <svg class="icon">
+                        <use href="#icon-dashboard"></use>
+                    </svg>
+
+                    <span>Overview</span>
+                </button>
+
+                <button
+                    class="nav-item"
+                    type="button"
+                    data-page="dataset"
+                >
+                    <svg class="icon">
+                        <use href="#icon-database"></use>
+                    </svg>
+
+                    <span>Dataset</span>
+                </button>
+
+                <button
+                    class="nav-item"
+                    type="button"
+                    data-page="analysis"
+                >
+                    <svg class="icon">
+                        <use href="#icon-chart"></use>
+                    </svg>
+
+                    <span>Analysis</span>
+                </button>
+
+                <button
+                    class="nav-item"
+                    type="button"
+                    data-page="history"
+                >
+                    <svg class="icon">
+                        <use href="#icon-history"></use>
+                    </svg>
+
+                    <span>History</span>
+
+                    <span
+                        class="nav-count"
+                        id="historyCount"
+                    >
+                        0
+                    </span>
+                </button>
+
+                <button
+                    class="nav-item"
+                    type="button"
+                    data-page="reports"
+                >
+                    <svg class="icon">
+                        <use href="#icon-file"></use>
+                    </svg>
+
+                    <span>Reports</span>
+                </button>
+
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="navigation-label">
+                Active dataset
+            </div>
+
+            <div class="sidebar-dataset" id="sidebarDataset">
+
+                <div class="sidebar-dataset-icon">
+
+                    <svg class="icon">
+                        <use href="#icon-database"></use>
+                    </svg>
+
+                </div>
+
+                <div class="sidebar-dataset-info">
+
+                    <strong id="sidebarFilename">
+                        No dataset
+                    </strong>
+
+                    <span id="sidebarDatasetMeta">
+                        Upload a file to begin
+                    </span>
+
+                </div>
+
+            </div>
+
+            <button
+                class="secondary-button sidebar-upload"
+                id="sidebarUploadButton"
+                type="button"
+            >
+                <svg class="icon">
+                    <use href="#icon-upload"></use>
+                </svg>
+
+                Upload dataset
+            </button>
+
+        </div>
+
+        <div class="sidebar-footer">
+
+            <div class="model-card">
+
+                <div class="model-heading">
+
+                    <svg class="icon">
+                        <use href="#icon-cpu"></use>
+                    </svg>
+
+                    Local AI model
+
+                </div>
+
+                <div class="model-name">
+                    {{ model_name }}
+                </div>
+
+                <div class="model-status" id="modelStatus">
+
+                    <span
+                        class="status-dot pending"
+                        id="modelStatusDot"
+                    ></span>
+
+                    <span id="modelStatusText">
+                        Connecting...
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="privacy-note">
+
+                <svg class="icon">
+                    <use href="#icon-shield"></use>
+                </svg>
+
+                <span>Local processing</span>
+
+                <span class="version">
+                    v{{ app_version }}
+                </span>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================================================
+         MAIN WORKSPACE
+    ================================================= -->
+
+    <main class="main-workspace">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    class="icon-button mobile-only"
+                    id="openSidebar"
+                    type="button"
+                    aria-label="Open navigation"
+                    aria-controls="sidebar"
+                    aria-expanded="false"
+                >
+                    <svg class="icon">
+                        <use href="#icon-menu"></use>
+                    </svg>
+                </button>
+
+                <div class="breadcrumb">
+
+                    <span>Workspace</span>
+
+                    <svg class="icon">
+                        <use href="#icon-chevron"></use>
+                    </svg>
+
+                    <strong id="breadcrumbPage">
+                        Overview
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="local-badge">
+
+                    <svg class="icon">
+                        <use href="#icon-shield"></use>
+                    </svg>
+
+                    Local-first
+
+                </div>
+
+                <button
+                    class="primary-button"
+                    id="headerUploadButton"
+                    type="button"
+                >
+                    <svg class="icon">
+                        <use href="#icon-upload"></use>
+                    </svg>
+
+                    Upload dataset
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <div class="workspace-content">
+
+            <!-- ========================================
+                 PAGE HEADER
+            ========================================= -->
+
+            <div class="page-header">
+
+                <div>
+
+                    <h1 id="pageTitle">
+                        Overview
+                    </h1>
+
+                    <p id="pageDescription">
+                        Explore your data and discover meaningful insights.
+                    </p>
+
+                </div>
+
+                <div
+                    class="dataset-chip"
+                    id="datasetChip"
+                    hidden
+                >
+
+                    <span class="status-dot online"></span>
+
+                    <span id="activeFilename"></span>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================
+                 OVERVIEW
+            ========================================= -->
+
+            <section
+                class="page active-page"
+                id="overviewPage"
+                data-view="overview"
+            >
+
+                <!-- Empty workspace -->
+
+                <div
+                    class="welcome-section"
+                    id="welcomeSection"
+                >
+
+                    <div class="welcome-content">
+
+                        <div class="welcome-badge">
+
+                            <svg class="icon">
+                                <use href="#icon-sparkles"></use>
+                            </svg>
+
+                            AI-powered analytics
+
+                        </div>
+
+                        <h2>
+                            Your data.
+                            <br>
+                            <span>Clear answers.</span>
+                        </h2>
+
+                        <p>
+                            Upload a spreadsheet and explore your data
+                            using natural language. Calculate metrics,
+                            compare performance and discover unusual
+                            patterns with local AI.
+                        </p>
+
+                        <div class="welcome-features">
+
+                            <div class="feature-item">
+
+                                <svg class="icon">
+                                    <use href="#icon-check"></use>
+                                </svg>
+
+                                CSV and Excel support
+
+                            </div>
+
+                            <div class="feature-item">
+
+                                <svg class="icon">
+                                    <use href="#icon-check"></use>
+                                </svg>
+
+                                Interactive visualizations
+
+                            </div>
+
+                            <div class="feature-item">
+
+                                <svg class="icon">
+                                    <use href="#icon-check"></use>
+                                </svg>
+
+                                Local AI inference
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="upload-zone"
+                        id="dropZone"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Upload a dataset"
+                    >
+
+                        <div class="upload-icon">
+
+                            <svg class="icon">
+                                <use href="#icon-upload"></use>
+                            </svg>
+
+                        </div>
+
+                        <h3>Upload your dataset</h3>
+
+                        <p>
+                            Drag and drop your spreadsheet here
+                        </p>
+
+                        <span class="upload-or">
+                            or
+                        </span>
+
+                        <span class="browse-button">
+                            Browse files
+                        </span>
+
+                        <div class="upload-formats">
+
+                            <span>CSV</span>
+                            <span>XLSX</span>
+                            <span>Up to {{ max_file_size }} MB</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Feature overview -->
+
+                <div
+                    class="capabilities-grid"
+                    id="capabilitiesGrid"
+                >
+
+                    <article class="capability-card">
+
+                        <div class="capability-icon emerald">
+
+                            <svg class="icon">
+                                <use href="#icon-database"></use>
+                            </svg>
+
+                        </div>
+
+                        <h3>Automatic profiling</h3>
+
+                        <p>
+                            Understand column types, missing values
+                            and statistical distributions.
+                        </p>
+
+                    </article>
+
+                    <article class="capability-card">
+
+                        <div class="capability-icon blue">
+
+                            <svg class="icon">
+                                <use href="#icon-sparkles"></use>
+                            </svg>
+
+                        </div>
+
+                        <h3>Natural language analysis</h3>
+
+                        <p>
+                            Ask questions and receive calculated answers
+                            through validated analytical tools.
+                        </p>
+
+                    </article>
+
+                    <article class="capability-card">
+
+                        <div class="capability-icon purple">
+
+                            <svg class="icon">
+                                <use href="#icon-chart"></use>
+                            </svg>
+
+                        </div>
+
+                        <h3>Visual insights</h3>
+
+                        <p>
+                            Explore trends, relationships and outliers
+                            with interactive charts.
+                        </p>
+
+                    </article>
+
+                </div>
+
+
+                <!-- Active dataset overview -->
+
+                <div id="activeOverview" hidden>
+
+                    <div class="kpi-grid">
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-heading">
+
+                                <span>Total records</span>
+
+                                <div class="kpi-icon emerald">
+
+                                    <svg class="icon">
+                                        <use href="#icon-rows"></use>
+                                    </svg>
+
+                                </div>
+
+                            </div>
+
+                            <strong
+                                class="kpi-value"
+                                id="totalRows"
+                            >
+                                —
+                            </strong>
+
+                            <span class="kpi-caption">
+                                Dataset observations
+                            </span>
+
+                        </article>
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-heading">
+
+                                <span>Columns</span>
+
+                                <div class="kpi-icon blue">
+
+                                    <svg class="icon">
+                                        <use href="#icon-columns"></use>
+                                    </svg>
+
+                                </div>
+
+                            </div>
+
+                            <strong
+                                class="kpi-value"
+                                id="totalColumns"
+                            >
+                                —
+                            </strong>
+
+                            <span
+                                class="kpi-caption"
+                                id="columnCaption"
+                            >
+                                Detected attributes
+                            </span>
+
+                        </article>
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-heading">
+
+                                <span>Missing values</span>
+
+                                <div class="kpi-icon amber">
+
+                                    <svg class="icon">
+                                        <use href="#icon-warning"></use>
+                                    </svg>
+
+                                </div>
+
+                            </div>
+
+                            <strong
+                                class="kpi-value"
+                                id="missingValues"
+                            >
+                                —
+                            </strong>
+
+                            <span
+                                class="kpi-caption"
+                                id="missingCaption"
+                            >
+                                Across all columns
+                            </span>
+
+                        </article>
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-heading">
+
+                                <span>Completeness</span>
+
+                                <div class="kpi-icon purple">
+
+                                    <svg class="icon">
+                                        <use href="#icon-check"></use>
+                                    </svg>
+
+                                </div>
+
+                            </div>
+
+                            <strong
+                                class="kpi-value"
+                                id="completeness"
+                            >
+                                —
+                            </strong>
+
+                            <div class="progress-track">
+
+                                <div
+                                    class="progress-fill"
+                                    id="completenessBar"
+                                ></div>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- Overview analysis entry -->
+
+                    <section class="panel quick-analysis">
+
+                        <div class="panel-heading">
+
+                            <div>
+
+                                <div class="section-title">
+
+                                    <svg class="icon accent-icon">
+                                        <use href="#icon-sparkles"></use>
+                                    </svg>
+
+                                    <h2>Ask DataAI</h2>
+
+                                </div>
+
+                                <p>
+                                    Explore your dataset using natural language.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <form id="quickQuestionForm">
+
+                            <div class="question-box">
+
+                                <svg class="icon question-icon">
+                                    <use href="#icon-sparkles"></use>
+                                </svg>
+
+                                <input
+                                    type="text"
+                                    id="quickQuestionInput"
+                                    placeholder="Ask a question about your data..."
+                                    maxlength="{{ max_question_length }}"
+                                    autocomplete="off"
+                                    aria-label="Ask DataAI"
+                                    required
+                                >
+
+                                <button
+                                    class="primary-button analyze-button"
+                                    type="submit"
+                                    id="quickAnalyzeButton"
+                                >
+                                    Analyze
+
+                                    <svg class="icon">
+                                        <use href="#icon-arrow"></use>
+                                    </svg>
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        <div
+                            class="suggestions"
+                            id="overviewSuggestions"
+                        ></div>
+
+                    </section>
+
+
+                    <!-- Overview information -->
+
+                    <div class="overview-grid">
+
+                        <section class="panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h2>Column types</h2>
+
+                                    <p>
+                                        Automatically detected data structure
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div
+                                class="type-distribution"
+                                id="typeDistribution"
+                            ></div>
+
+                        </section>
+
+                        <section class="panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h2>Recent activity</h2>
+
+                                    <p>
+                                        Your latest analyses
+                                    </p>
+
+                                </div>
+
+                                <button
+                                    class="text-button"
+                                    type="button"
+                                    data-navigate="history"
+                                >
+                                    View all
+                                </button>
+
+                            </div>
+
+                            <div
+                                class="recent-activity"
+                                id="recentActivity"
+                            ></div>
+
+                        </section>
+
+                    </div>
+
+
+                    <!-- Dataset preview -->
+
+                    <section class="panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+
+                                <h2>Dataset preview</h2>
+
+                                <p id="previewDescription">
+                                    First 10 records
+                                </p>
+
+                            </div>
+
+                            <button
+                                class="text-button"
+                                type="button"
+                                data-navigate="dataset"
+                            >
+                                Explore dataset
+
+                                <svg class="icon">
+                                    <use href="#icon-arrow"></use>
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                        <div
+                            class="table-container"
+                            id="overviewPreview"
+                        ></div>
+
+                    </section>
+
+                </div>
+
+            </section>
+
+
+            <!-- ========================================
+                 DATASET EXPLORER
+            ========================================= -->
+
+            <section
+                class="page"
+                id="datasetPage"
+                data-view="dataset"
+                hidden
+            >
+
+                <div
+                    class="empty-state"
+                    id="datasetEmpty"
+                >
+
+                    <svg class="icon">
+                        <use href="#icon-database"></use>
+                    </svg>
+
+                    <h2>No dataset loaded</h2>
+
+                    <p>Upload a CSV or Excel file to explore its structure.</p>
+
+                    <button
+                        class="primary-button"
+                        type="button"
+                        data-upload
+                    >
+                        Upload dataset
+                    </button>
+
+                </div>
+
+                <div id="datasetContent" hidden>
+
+                    <section class="panel dataset-summary">
+
+                        <div class="dataset-summary-left">
+
+                            <div class="file-icon">
+
+                                <svg class="icon">
+                                    <use href="#icon-file"></use>
+                                </svg>
+
+                            </div>
+
+                            <div>
+
+                                <h2 id="datasetFilename">
+                                    Dataset
+                                </h2>
+
+                                <p id="datasetFileDetails"></p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="dataset-actions">
+
+                            <button
+                                class="secondary-button"
+                                type="button"
+                                data-upload
+                            >
+                                <svg class="icon">
+                                    <use href="#icon-refresh"></use>
+                                </svg>
+
+                                Replace
+                            </button>
+
+                            <button
+                                class="danger-button"
+                                type="button"
+                                id="removeDatasetButton"
+                            >
+                                <svg class="icon">
+                                    <use href="#icon-trash"></use>
+                                </svg>
+
+                                Remove
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                    <section class="panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+
+                                <h2>Column profile</h2>
+
+                                <p>
+                                    Types, unique values and data quality
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="table-container"
+                            id="columnProfileTable"
+                        ></div>
+
+                    </section>
+
+                    <section class="panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+
+                                <h2>Numerical statistics</h2>
+
+                                <p>
+                                    Descriptive statistics for numerical columns
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="table-container"
+                            id="statisticsTable"
+                        ></div>
+
+                    </section>
+
+                    <section class="panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+
+                                <h2>Data preview</h2>
+
+                                <p>First 10 records from the active dataset</p>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="table-container"
+                            id="datasetPreview"
+                        ></div>
+
+                    </section>
+
+                </div>
+
+            </section>
+
+
+            <!-- ========================================
+                 AI ANALYSIS WORKSPACE
+            ========================================= -->
+
+            <section
+                class="page"
+                id="analysisPage"
+                data-view="analysis"
+                hidden
+            >
+
+                <div
+                    class="empty-state"
+                    id="analysisNoDataset"
+                >
+
+                    <svg class="icon">
+                        <use href="#icon-chart"></use>
+                    </svg>
+
+                    <h2>Ready to analyze?</h2>
+
+                    <p>Upload a dataset to start asking questions.</p>
+
+                    <button
+                        class="primary-button"
+                        type="button"
+                        data-upload
+                    >
+                        Upload dataset
+                    </button>
+
+                </div>
+
+                <div id="analysisWorkspace" hidden>
+
+                    <section class="panel question-panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+
+                                <div class="section-title">
+
+                                    <svg class="icon accent-icon">
+                                        <use href="#icon-sparkles"></use>
+                                    </svg>
+
+                                    <h2>Ask DataAI</h2>
+
+                                </div>
+
+                                <p>
+                                    Ask about metrics, rankings, trends or outliers.
+                                </p>
+
+                            </div>
+
+                            <span class="model-label">
+                                {{ model_name }}
+                            </span>
+
+                        </div>
+
+                        <form id="analysisForm">
+
+                            <div class="question-box">
+
+                                <svg class="icon question-icon">
+                                    <use href="#icon-sparkles"></use>
+                                </svg>
+
+                                <input
+                                    type="text"
+                                    id="questionInput"
+                                    maxlength="{{ max_question_length }}"
+                                    placeholder="What would you like to explore?"
+                                    autocomplete="off"
+                                    aria-label="Analysis question"
+                                    required
+                                >
+
+                                <button
+                                    class="primary-button analyze-button"
+                                    id="analyzeButton"
+                                    type="submit"
+                                >
+
+                                    <span id="analyzeButtonText">
+                                        Analyze
+                                    </span>
+
+                                    <svg class="icon">
+                                        <use href="#icon-arrow"></use>
+                                    </svg>
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        <div
+                            class="suggestions"
+                            id="analysisSuggestions"
+                        ></div>
+
+                    </section>
+
+
+                    <!-- Initial analysis state -->
+
+                    <div
+                        class="empty-state analysis-placeholder"
+                        id="analysisPlaceholder"
+                    >
+
+                        <div class="placeholder-icon">
+
+                            <svg class="icon">
+                                <use href="#icon-chart"></use>
+                            </svg>
+
+                        </div>
+
+                        <h2>Your analysis will appear here</h2>
+
+                        <p>
+                            Ask a question above or choose a suggested analysis.
+                        </p>
+
+                        <div class="tool-pills">
+
+                            <span>Statistics</span>
+                            <span>Ranking</span>
+                            <span>Filtering</span>
+                            <span>Trends</span>
+                            <span>Correlation</span>
+                            <span>Outliers</span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Loading state -->
+
+                    <div
+                        class="panel analysis-loading"
+                        id="analysisLoading"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    >
+
+                        <div class="loading-spinner"></div>
+
+                        <h2>Analyzing your data</h2>
+
+                        <p id="loadingMessage">
+                            Processing your question locally...
+                        </p>
+
+                        <div class="loading-track">
+                            <div class="loading-progress"></div>
+                        </div>
+
+                        <span
+                            class="loading-time"
+                            id="loadingTime"
+                        >
+                            0.0s
+                        </span>
+
+                    </div>
+
+
+                    <!-- Clarification and error state -->
+
+                    <div
+                        class="response-message"
+                        id="responseMessage"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    >
+
+                        <div class="response-message-icon">
+
+                            <svg class="icon">
+                                <use href="#icon-info"></use>
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h3 id="responseMessageTitle"></h3>
+
+                            <p id="responseMessageText"></p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Successful analysis -->
+
+                    <div id="analysisResults" hidden>
+
+                        <div class="results-heading">
+
+                            <div>
+
+                                <div class="result-labels">
+
+                                    <span
+                                        class="tool-badge"
+                                        id="resultTool"
+                                    ></span>
+
+                                    <span class="verified-badge">
+
+                                        <svg class="icon">
+                                            <use href="#icon-check"></use>
+                                        </svg>
+
+                                        Calculated result
+
+                                    </span>
+
+                                </div>
+
+                                <h2 id="resultQuestion"></h2>
+
+                            </div>
+
+                            <button
+                                class="secondary-button"
+                                type="button"
+                                id="downloadReportButton"
+                            >
+
+                                <svg class="icon">
+                                    <use href="#icon-download"></use>
+                                </svg>
+
+                                Download report
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- Analytical metrics -->
+
+                        <div
+                            class="result-kpi-grid"
+                            id="resultKpis"
+                        ></div>
+
+
+                        <!-- Chart and insights -->
+
+                        <div class="analysis-grid" id="analysisGrid">
+
+                            <section
+                                class="panel chart-panel"
+                                id="chartPanel"
+                                hidden
+                            >
+
+                                <div class="panel-heading">
+
+                                    <div>
+
+                                        <h2>Visualization</h2>
+
+                                        <p id="chartDescription">
+                                            Interactive analytical chart
+                                        </p>
+
+                                    </div>
+
+                                    <span
+                                        class="chart-type-badge"
+                                        id="chartType"
+                                    ></span>
+
+                                </div>
+
+                                <div
+                                    id="analysisChart"
+                                    class="chart-container"
+                                    aria-label="Analysis visualization"
+                                ></div>
+
+                            </section>
+
+                            <section
+                                class="panel insights-panel"
+                                id="insightsPanel"
+                            >
+
+                                <div class="panel-heading">
+
+                                    <div>
+
+                                        <div class="section-title">
+
+                                            <svg class="icon accent-icon">
+                                                <use href="#icon-sparkles"></use>
+                                            </svg>
+
+                                            <h2>Key insights</h2>
+
+                                        </div>
+
+                                        <p id="insightMode">
+                                            Calculated findings
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div
+                                    class="insights-list"
+                                    id="insightsList"
+                                ></div>
+
+                            </section>
+
+                        </div>
+
+
+                        <!-- Data quality warnings -->
+
+                        <section
+                            class="warnings-container"
+                            id="warningsContainer"
+                            hidden
+                        ></section>
+
+
+                        <!-- Result table -->
+
+                        <section
+                            class="panel"
+                            id="resultTablePanel"
+                        >
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h2>Calculated results</h2>
+
+                                    <p id="resultTableDescription"></p>
+
+                                </div>
+
+                                <svg class="icon muted-icon">
+                                    <use href="#icon-table"></use>
+                                </svg>
+
+                            </div>
+
+                            <div
+                                class="table-container"
+                                id="resultTable"
+                            ></div>
+
+                        </section>
+
+
+                        <!-- Execution details -->
+
+                        <section class="panel execution-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <div class="section-title">
+
+                                        <svg class="icon accent-icon">
+                                            <use href="#icon-activity"></use>
+                                        </svg>
+
+                                        <h2>Execution details</h2>
+
+                                    </div>
+
+                                    <p>
+                                        Inspect the analytical method and processing time.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div
+                                class="execution-metrics"
+                                id="executionMetrics"
+                            ></div>
+
+                            <details class="execution-details">
+
+                                <summary>
+                                    View analytical plan
+                                </summary>
+
+                                <pre
+                                    class="code-block"
+                                    id="analysisPlan"
+                                ></pre>
+
+                            </details>
+
+                            <details class="execution-details">
+
+                                <summary>
+                                    View execution activity
+                                </summary>
+
+                                <div
+                                    class="execution-activity"
+                                    id="executionActivity"
+                                ></div>
+
+                            </details>
+
+                        </section>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ========================================
+                 ANALYSIS HISTORY
+            ========================================= -->
+
+            <section
+                class="page"
+                id="historyPage"
+                data-view="history"
+                hidden
+            >
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h2>Analysis history</h2>
+
+                            <p>
+                                Recent questions and results for your active dataset.
+                            </p>
+
+                        </div>
+
+                        <button
+                            class="icon-button"
+                            type="button"
+                            id="refreshHistory"
+                            aria-label="Refresh history"
+                        >
+
+                            <svg class="icon">
+                                <use href="#icon-refresh"></use>
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                    <div
+                        class="history-list"
+                        id="historyList"
+                    ></div>
+
+                    <div
+                        class="empty-state compact-empty"
+                        id="historyEmpty"
+                    >
+
+                        <svg class="icon">
+                            <use href="#icon-history"></use>
+                        </svg>
+
+                        <h3>No analysis history yet</h3>
+
+                        <p>
+                            Completed analysis requests will appear here.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- ========================================
+                 REPORTS
+            ========================================= -->
+
+            <section
+                class="page"
+                id="reportsPage"
+                data-view="reports"
+                hidden
+            >
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h2>Available reports</h2>
+
+                            <p>
+                                Download standalone HTML reports or print them to PDF.
+                            </p>
+
+                        </div>
+
+                        <svg class="icon muted-icon">
+                            <use href="#icon-file"></use>
+                        </svg>
+
+                    </div>
+
+                    <div
+                        class="reports-grid"
+                        id="reportsList"
+                    ></div>
+
+                    <div
+                        class="empty-state compact-empty"
+                        id="reportsEmpty"
+                    >
+
+                        <svg class="icon">
+                            <use href="#icon-file"></use>
+                        </svg>
+
+                        <h3>No reports available</h3>
+
+                        <p>
+                            Run an analysis to generate your first report.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- ========================================
+                 WORKSPACE FOOTER
+            ========================================= -->
+
+            <footer class="workspace-footer">
+
+                <span>
+                    {{ app_name }} · {{ app_description }}
+                </span>
+
+                <span>
+                    Local inference · In-memory analytics
+                </span>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- ====================================================
+     HIDDEN FILE INPUT
+===================================================== -->
+
+<input
+    type="file"
+    id="fileInput"
+    accept=".csv,.xlsx"
+    hidden
+>
+
+
+<!-- ====================================================
+     UPLOAD PROGRESS
+===================================================== -->
+
+<div
+    class="upload-progress-overlay"
+    id="uploadProgress"
+    role="status"
+    aria-live="polite"
+    hidden
+>
+
+    <div class="upload-progress-card">
+
+        <div class="loading-spinner"></div>
+
+        <h2>Preparing your dataset</h2>
+
+        <p id="uploadProgressText">
+            Validating and profiling your file...
+        </p>
+
+        <div class="loading-track">
+
+            <div class="loading-progress"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ====================================================
+     CONFIRMATION DIALOG
+===================================================== -->
+
+<dialog class="confirmation-dialog" id="confirmDialog">
+
+    <div class="dialog-icon">
+
+        <svg class="icon">
+            <use href="#icon-warning"></use>
+        </svg>
+
+    </div>
+
+    <h2 id="confirmTitle">
+        Remove dataset?
+    </h2>
+
+    <p id="confirmDescription">
+        This will clear your current dataset and analysis history.
+    </p>
+
+    <div class="dialog-actions">
+
+        <button
+            class="secondary-button"
+            id="confirmCancel"
+            type="button"
+        >
+            Cancel
+        </button>
+
+        <button
+            class="danger-button"
+            id="confirmAccept"
+            type="button"
+        >
+            Remove
+        </button>
+
+    </div>
+
+</dialog>
+
+
+<!-- ====================================================
+     TOAST NOTIFICATIONS
+===================================================== -->
+
+<div
+    class="toast-container"
+    id="toastContainer"
+    aria-live="polite"
+    aria-atomic="true"
+></div>
+
+
+<!-- ====================================================
+     JAVASCRIPT FALLBACK
+===================================================== -->
+
+<noscript>
+
+    <div class="noscript-message">
+        JavaScript is required to use DataAI.
+    </div>
+
+</noscript>
+
+</body>
+</html>
