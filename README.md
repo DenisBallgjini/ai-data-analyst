@@ -1,5 +1,7 @@
 # DataAI v1.0
 
+[![DataAI tests](https://github.com/DenisBallgjini/ai-data-analyst/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/DenisBallgjini/ai-data-analyst/actions/workflows/test.yml)
+
 Explore a CSV or Excel workbook on your Mac. Ask a question, inspect the calculation, then save an HTML report. DataAI runs the language model locally with Ollama and executes validated operations with Pandas and DuckDB.
 
 [Download the 30-second demo](https://github.com/DenisBallgjini/ai-data-analyst/releases/download/v1.0/DataAI-v1.0-demo.mp4) · [Release notes](CHANGELOG.md) · [Upload screen](docs/welcome.png) · [Dataset profile](docs/overview.png) · [Ranking](docs/ranking.png) · [Mobile view](docs/mobile.png)
@@ -115,7 +117,7 @@ python -m benchmarks.run
 python -m benchmarks.run --paraphrases
 ```
 
-Automated tests use controlled model responses or local rules and can run without Ollama. The [GitHub Actions template](docs/test-workflow.yml) is inactive in v1.0. To enable CI, place it at `.github/workflows/test.yml` with workflow write permission. See [operating limits and deployment plan](docs/operations.md) for the browser checklist and hosting considerations.
+Automated tests use controlled model responses or local rules and can run without Ollama. [GitHub Actions](.github/workflows/test.yml) runs dependency checks, pytest and JavaScript syntax checks on pushes and pull requests. See [operating limits and deployment plan](docs/operations.md) for the browser checklist and hosting considerations.
 
 ## Verifying the planner across datasets
 
