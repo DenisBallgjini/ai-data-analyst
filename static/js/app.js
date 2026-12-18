@@ -65,6 +65,7 @@ function navigate(name) {
 }
 function resetResult() {
   current = null;
+  document.querySelector('.breakdown')?.remove();
   if (window.Plotly) Plotly.purge('analysisChart');
   for (const id of ['resultTable','resultKpis','insightsList','analysisPlan','executionActivity','resultQuestion','warningsContainer','responseMessageText']) put(id, '');
   for (const id of ['analysisResults','analysisLoading','responseMessage']) show(id, false);
@@ -105,6 +106,9 @@ function displayDataset(data) {
   const group = columns.find(c=>c.name === 'region' && c.semantic_type === 'categorical') || columns.find(c=>c.semantic_type === 'categorical');
   const questions = metric ? ['What is the total ' + metric.name + '?', 'What is the average ' + metric.name + '?'] : ['Count unique values in ' + columns[0].name];
   if (group && metric) questions.push('Which ' + group.name + ' has the highest total ' + metric.name + '?');
+  if (metric && columns.filter(c=>c.semantic_type === 'datetime').length === 1) {
+    questions.push('Compare ' + metric.name + ' over the last two quarters' + (group ? ' by ' + group.name : ''));
+  }
   for (const id of ['overviewSuggestions','analysisSuggestions']) {
     questions.forEach(q => { add(el(id), 'button', q).onclick = () => analyze(q); });
   }
@@ -144,7 +148,10 @@ function render(answer) {
   if (answer.status !== 'success') {
     show('responseMessage', true);
     put('responseMessageTitle', label(answer.status));
-    put('responseMessageText', answer.message || 'Please rephrase your question.');
+    const metric = dataset.profile.columns.find(c => c.semantic_type === 'numeric');
+    const hint = answer.status === 'clarification' && metric
+      ? ' Try “What is the total ' + metric.name + '?” or use a column from Dataset.' : '';
+    put('responseMessageText', (answer.message || 'Please rephrase your question.') + hint);
     return;
   }
   show('analysisResults', true);
@@ -169,10 +176,16 @@ function render(answer) {
     put('chartType', v.type);
     Plotly.newPlot('analysisChart', v.data, v.layout, v.config).catch(notice);
   }
+  if (a.contributions) {
+    const box = add(el('resultTablePanel'), 'div', '', 'breakdown');
+    add(box, 'h3', 'Quarterly change by ' + a.breakdown);
+    add(box, 'div', '', 'table-container').id = 'contributions';
+    table('contributions', a.contributions);
+  }
   put('insightMode', label(insights?.mode || ''));
   for (const f of insights?.findings || []) add(el('insightsList'), 'p', f.text);
   show('insightsPanel', !!insights?.findings?.length);
-  const warnings = [...answer.warnings,...(insights?.warnings || [])];
+  const warnings = [...new Set([...answer.warnings,...(insights?.warnings || [])])];
   show('warningsContainer', warnings.length > 0);
   put('warningsContainer', warnings.join(' '));
   put('executionMetrics', format(m.total_time_ms) + ' ms total · ' + format(m.combined_tokens) + ' tokens');

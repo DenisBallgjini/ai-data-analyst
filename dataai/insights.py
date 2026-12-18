@@ -100,6 +100,11 @@ def build_findings(analysis: dict) -> list[Finding]:
             )
         )
 
+    if analysis.get("comparison"):
+        for finding in analysis["comparison"]:
+            add(finding, "comparison")
+        return findings
+
     tool = analysis["tool"]
     result = analysis["result"]
     metadata = analysis["metadata"]
@@ -488,7 +493,7 @@ def generate_insights(
     mode = "deterministic"
     inference_metrics = None
 
-    if use_ai and len(findings) > 1:
+    if use_ai and len(findings) > 1 and not analysis.get("comparison"):
 
         try:
 

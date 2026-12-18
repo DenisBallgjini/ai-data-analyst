@@ -61,3 +61,46 @@ def test_bad_request(client):
     assert client.post("/api/upload").status_code == 400
     assert client.post("/api/analyze", json={"question": "test"}).status_code == 409
     assert client.delete("/api/dataset", headers={"Origin": "https://example.org"}).status_code == 403
+
+
+def test_local_dashboard_assets(client):
+    assert client.get("/").status_code == 200
+    for resource in ("css/style.css", "js/app.js", "vendor/plotly.min.js"):
+        with client.get("/static/" + resource) as response:
+            assert response.status_code == 200 and response.data
+
+
+def test_quarter_comparison(client):
+    data = (b"date,region,revenue\n2025-01-10,West,100\n2025-03-01,East,20\n"
+            b"2025-04-01,West,150\n2025-05-01,North,15\n")
+    client.post("/api/upload", data={"file": (BytesIO(data), "trend.csv")})
+    response = client.post("/api/analyze", json={
+        "question": "Why did revenue decrease last quarter?",
+    }).json["data"]
+    assert response["status"] == "success"
+    a = response["analysis"]
+    assert a["result"][-1]["absolute_change"] == 45
+    assert a["contributions"] == [
+        {"group": "West", "change": 50},
+        {"group": "East", "change": -20},
+        {"group": "North", "change": 15},
+    ]
+    assert "+45.00" in response["insights"]["findings"][0]["text"]
+    report = client.get("/api/report/" + response["analysis_id"]).data
+    assert b"+45.00" in report and b"Quarterly change by region" in report
+
+
+def test_quarter_gap():
+    content = b"date,revenue\n2024-01-01,20\n2024-08-01,10\n"
+    df, profile = initialize_dataset("test.csv", content)
+    result = analyze_question("Compare revenue over the last two quarters", df, profile)
+    assert "consecutive" in result["analysis"]["comparison"][0]
+    assert "contributions" not in result["analysis"]
+
+
+@pytest.mark.parametrize("direction, expected", [("highest", "Laptop"), ("lowest", "Mouse")])
+def test_explicit_rank(direction, expected):
+    df, profile = initialize_dataset("shop.csv", b"product,profit\nLaptop,12\nMouse,5\n")
+    answer = analyze_question(f"Which product has the {direction} total profit?", df, profile)
+    assert answer["analysis"]["result"][0]["group_value"] == expected
+    assert answer["metrics"]["inference_attempts"] == 0

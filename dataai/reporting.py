@@ -369,6 +369,20 @@ REPORT_TEMPLATE = """
 
     </section>
 
+    {% if contributions %}
+    <section>
+        <h2>Quarterly change by {{ breakdown }}</h2>
+        <table>
+            <thead><tr><th>Group</th><th>Change</th></tr></thead>
+            <tbody>
+            {% for entry in contributions %}
+                <tr><td>{{ entry.group }}</td><td>{{ entry.change }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    {% endif %}
+
     {% if warnings %}
 
     <section>
@@ -622,6 +636,8 @@ def generate_report(
         question=response.get("question", ""),
         overview=overview,
         findings=findings,
+        contributions=analysis.get("contributions", []),
+        breakdown=analysis.get("breakdown", ""),
         columns=columns,
         rows=rows,
         truncated=analysis.get(

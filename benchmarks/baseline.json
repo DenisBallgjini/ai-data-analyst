@@ -1,0 +1,953 @@
+{
+  "model": "llama3.2:3b",
+  "cases": [
+    {
+      "question": "What is the total revenue?",
+      "expected": 9915771.629999999,
+      "actual": 9915771.63,
+      "correct": true,
+      "status": "success",
+      "ms": 9214.452,
+      "tokens": 1169,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "sum",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the average revenue?",
+      "expected": 991.5771629999999,
+      "actual": 991.5772,
+      "correct": true,
+      "status": "success",
+      "ms": 1242.67,
+      "tokens": 1169,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "mean",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the maximum revenue?",
+      "expected": 76499.24,
+      "actual": 76499.24,
+      "correct": true,
+      "status": "success",
+      "ms": 877.355,
+      "tokens": 1169,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "max",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the minimum revenue?",
+      "expected": 18.74,
+      "actual": 18.74,
+      "correct": true,
+      "status": "success",
+      "ms": 910.78,
+      "tokens": 1169,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "min",
+        "filters": null
+      }
+    },
+    {
+      "question": "Show total revenue in Germany",
+      "expected": 2359916.82,
+      "actual": 2359916.82,
+      "correct": true,
+      "status": "success",
+      "ms": 182.13,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average revenue in Germany",
+      "expected": 944.3444657863145,
+      "actual": 944.3445,
+      "correct": true,
+      "status": "success",
+      "ms": 30.311,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show total revenue in France",
+      "expected": 1813900.3399999999,
+      "actual": 1813900.34,
+      "correct": true,
+      "status": "success",
+      "ms": 28.837,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average revenue in France",
+      "expected": 1024.223794466403,
+      "actual": 1024.2238,
+      "correct": true,
+      "status": "success",
+      "ms": 28.932,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Which region has the highest total revenue?",
+      "expected": [
+        "Germany",
+        2359916.82
+      ],
+      "actual": [
+        "Germany",
+        2359916.82
+      ],
+      "correct": true,
+      "status": "success",
+      "ms": 1926.289,
+      "tokens": 1184,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "region",
+        "metric": "revenue",
+        "operation": "sum",
+        "sort": "descending",
+        "limit": 1,
+        "filters": null
+      }
+    },
+    {
+      "question": "Which product has the highest total revenue?",
+      "expected": [
+        "Laptop",
+        2306826.67
+      ],
+      "actual": null,
+      "correct": false,
+      "status": "error",
+      "ms": 3738.058,
+      "tokens": 2435,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "product",
+            "operator": "eq",
+            "value": "product"
+          }
+        ]
+      }
+    },
+    {
+      "question": "What is the total profit?",
+      "expected": 3177927.21,
+      "actual": 3177927.21,
+      "correct": true,
+      "status": "success",
+      "ms": 824.085,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "sum",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the average profit?",
+      "expected": 317.792721,
+      "actual": 317.7927,
+      "correct": true,
+      "status": "success",
+      "ms": 742.542,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "mean",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the maximum profit?",
+      "expected": 27655.81,
+      "actual": 27655.81,
+      "correct": true,
+      "status": "success",
+      "ms": 780.252,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "max",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the minimum profit?",
+      "expected": -307.16,
+      "actual": -307.16,
+      "correct": true,
+      "status": "success",
+      "ms": 818.432,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "min",
+        "filters": null
+      }
+    },
+    {
+      "question": "Show total profit in Germany",
+      "expected": 751004.78,
+      "actual": 751004.78,
+      "correct": true,
+      "status": "success",
+      "ms": 41.086,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average profit in Germany",
+      "expected": 300.52212084833934,
+      "actual": 300.5221,
+      "correct": true,
+      "status": "success",
+      "ms": 31.607,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show total profit in France",
+      "expected": 588456.51,
+      "actual": 588456.51,
+      "correct": true,
+      "status": "success",
+      "ms": 28.929,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average profit in France",
+      "expected": 332.2735798983625,
+      "actual": 332.2736,
+      "correct": true,
+      "status": "success",
+      "ms": 27.11,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Which region has the highest total profit?",
+      "expected": [
+        "Germany",
+        751004.78
+      ],
+      "actual": [
+        "Germany",
+        751004.78
+      ],
+      "correct": true,
+      "status": "success",
+      "ms": 1829.876,
+      "tokens": 1183,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "region",
+        "metric": "profit",
+        "operation": "sum",
+        "sort": "descending",
+        "limit": 1,
+        "filters": null
+      }
+    },
+    {
+      "question": "Which product has the highest total profit?",
+      "expected": [
+        "Laptop",
+        755926.29
+      ],
+      "actual": null,
+      "correct": false,
+      "status": "error",
+      "ms": 3363.288,
+      "tokens": 2433,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "product",
+            "operator": "eq",
+            "value": "product"
+          }
+        ]
+      }
+    },
+    {
+      "question": "What is the total quantity?",
+      "expected": 43216.0,
+      "actual": 43216,
+      "correct": true,
+      "status": "success",
+      "ms": 772.253,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "sum",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the average quantity?",
+      "expected": 4.3216,
+      "actual": 4.3216,
+      "correct": true,
+      "status": "success",
+      "ms": 736.622,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "mean",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the maximum quantity?",
+      "expected": 99.0,
+      "actual": 99,
+      "correct": true,
+      "status": "success",
+      "ms": 712.016,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "max",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the minimum quantity?",
+      "expected": 1.0,
+      "actual": 1,
+      "correct": true,
+      "status": "success",
+      "ms": 694.007,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "min",
+        "filters": null
+      }
+    },
+    {
+      "question": "Show total quantity in Germany",
+      "expected": 10630.0,
+      "actual": 10630,
+      "correct": true,
+      "status": "success",
+      "ms": 49.526,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average quantity in Germany",
+      "expected": 4.253701480592237,
+      "actual": 4.2537,
+      "correct": true,
+      "status": "success",
+      "ms": 30.946,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show total quantity in France",
+      "expected": 7519.0,
+      "actual": 7519,
+      "correct": true,
+      "status": "success",
+      "ms": 25.076,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average quantity in France",
+      "expected": 4.245623941276115,
+      "actual": 4.2456,
+      "correct": true,
+      "status": "success",
+      "ms": 26.041,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Which region has the highest total quantity?",
+      "expected": [
+        "Germany",
+        10630.0
+      ],
+      "actual": [
+        "Germany",
+        10630.0
+      ],
+      "correct": true,
+      "status": "success",
+      "ms": 1531.834,
+      "tokens": 1183,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "region",
+        "metric": "quantity",
+        "operation": "sum",
+        "sort": "descending",
+        "limit": 1,
+        "filters": null
+      }
+    },
+    {
+      "question": "Which product has the highest total quantity?",
+      "expected": [
+        "Keyboard",
+        3058.0
+      ],
+      "actual": null,
+      "correct": false,
+      "status": "error",
+      "ms": 3760.765,
+      "tokens": 2433,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "product",
+            "operator": "eq",
+            "value": "product"
+          }
+        ]
+      }
+    },
+    {
+      "question": "What is the total cost?",
+      "expected": 6737844.42,
+      "actual": 6737844.42,
+      "correct": true,
+      "status": "success",
+      "ms": 817.124,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "sum",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the average cost?",
+      "expected": 673.784442,
+      "actual": 673.7844,
+      "correct": true,
+      "status": "success",
+      "ms": 797.646,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "mean",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the maximum cost?",
+      "expected": 48843.43,
+      "actual": 48843.43,
+      "correct": true,
+      "status": "success",
+      "ms": 859.392,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "max",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the minimum cost?",
+      "expected": 11.35,
+      "actual": 11.35,
+      "correct": true,
+      "status": "success",
+      "ms": 871.196,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "min",
+        "filters": null
+      }
+    },
+    {
+      "question": "Show total cost in Germany",
+      "expected": 1608912.04,
+      "actual": 1608912.04,
+      "correct": true,
+      "status": "success",
+      "ms": 35.008,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average cost in Germany",
+      "expected": 643.8223449379752,
+      "actual": 643.8223,
+      "correct": true,
+      "status": "success",
+      "ms": 28.105,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show total cost in France",
+      "expected": 1225443.83,
+      "actual": 1225443.83,
+      "correct": true,
+      "status": "success",
+      "ms": 27.228,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average cost in France",
+      "expected": 691.9502145680407,
+      "actual": 691.9502,
+      "correct": true,
+      "status": "success",
+      "ms": 26.788,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Which region has the highest total cost?",
+      "expected": [
+        "Germany",
+        1608912.04
+      ],
+      "actual": [
+        "Germany",
+        1608912.04
+      ],
+      "correct": true,
+      "status": "success",
+      "ms": 1439.169,
+      "tokens": 1183,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "region",
+        "metric": "cost",
+        "operation": "sum",
+        "sort": "descending",
+        "limit": 1,
+        "filters": null
+      }
+    },
+    {
+      "question": "Which product has the highest total cost?",
+      "expected": [
+        "Laptop",
+        1550900.38
+      ],
+      "actual": 48843.43,
+      "correct": false,
+      "status": "success",
+      "ms": 2779.071,
+      "tokens": 2417,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "max",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the total discount?",
+      "expected": 76995.0,
+      "actual": 76995,
+      "correct": true,
+      "status": "success",
+      "ms": 856.967,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "sum",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the average discount?",
+      "expected": 7.6995,
+      "actual": 7.6995,
+      "correct": true,
+      "status": "success",
+      "ms": 844.794,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "mean",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the maximum discount?",
+      "expected": 25.0,
+      "actual": 25,
+      "correct": true,
+      "status": "success",
+      "ms": 767.907,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "max",
+        "filters": null
+      }
+    },
+    {
+      "question": "What is the minimum discount?",
+      "expected": 0.0,
+      "actual": 0,
+      "correct": true,
+      "status": "success",
+      "ms": 816.904,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "min",
+        "filters": null
+      }
+    },
+    {
+      "question": "Show total discount in Germany",
+      "expected": 19615.0,
+      "actual": 19615,
+      "correct": true,
+      "status": "success",
+      "ms": 220.855,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average discount in Germany",
+      "expected": 7.849139655862345,
+      "actual": 7.8491,
+      "correct": true,
+      "status": "success",
+      "ms": 36.253,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show total discount in France",
+      "expected": 13645.0,
+      "actual": 13645,
+      "correct": true,
+      "status": "success",
+      "ms": 33.635,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Show average discount in France",
+      "expected": 7.704686617730096,
+      "actual": 7.7047,
+      "correct": true,
+      "status": "success",
+      "ms": 31.364,
+      "tokens": 0,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Which region has the highest total discount?",
+      "expected": [
+        "Germany",
+        19615.0
+      ],
+      "actual": [
+        "Germany",
+        19615.0
+      ],
+      "correct": true,
+      "status": "success",
+      "ms": 1543.856,
+      "tokens": 1183,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "region",
+        "metric": "discount",
+        "operation": "sum",
+        "sort": "descending",
+        "limit": 1,
+        "filters": null
+      }
+    },
+    {
+      "question": "Which product has the highest total discount?",
+      "expected": [
+        "Headphones",
+        5380.0
+      ],
+      "actual": 25,
+      "correct": false,
+      "status": "success",
+      "ms": 2574.091,
+      "tokens": 2417,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "max",
+        "filters": null
+      }
+    }
+  ]
+}

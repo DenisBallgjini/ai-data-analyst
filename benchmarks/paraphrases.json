@@ -1,0 +1,175 @@
+{
+  "model": "llama3.2:3b",
+  "cases": [
+    {
+      "question": "How much revenue did we generate overall?",
+      "expected": 9915771.629999999,
+      "actual": 9915771.63,
+      "correct": true,
+      "status": "success",
+      "ms": 2310.639,
+      "tokens": 1171,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "sum",
+        "filters": null
+      }
+    },
+    {
+      "question": "What was the mean profit per order?",
+      "expected": 317.792721,
+      "actual": 317.7927,
+      "correct": true,
+      "status": "success",
+      "ms": 917.229,
+      "tokens": 1170,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "mean",
+        "filters": null
+      }
+    },
+    {
+      "question": "How many units were sold in total? Use quantity.",
+      "expected": 43216.0,
+      "actual": null,
+      "correct": false,
+      "status": "clarification",
+      "ms": 3656.732,
+      "tokens": 2415,
+      "plan": {
+        "tool": "clarify",
+        "message": "I could not reliably translate this question into a valid analysis. Please specify the metric, grouping or conditions more explicitly."
+      }
+    },
+    {
+      "question": "Find the smallest recorded cost.",
+      "expected": 11.35,
+      "actual": 11.35,
+      "correct": true,
+      "status": "success",
+      "ms": 979.142,
+      "tokens": 1168,
+      "plan": {
+        "tool": "describe",
+        "column": "cost",
+        "operation": "min",
+        "filters": null
+      }
+    },
+    {
+      "question": "Tell me the largest discount recorded.",
+      "expected": 25.0,
+      "actual": 25,
+      "correct": true,
+      "status": "success",
+      "ms": 976.361,
+      "tokens": 1169,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "max",
+        "filters": null
+      }
+    },
+    {
+      "question": "How much revenue came from Germany?",
+      "expected": 2359916.82,
+      "actual": 2359916.82,
+      "correct": true,
+      "status": "success",
+      "ms": 1935.525,
+      "tokens": 1173,
+      "plan": {
+        "tool": "describe",
+        "column": "revenue",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Germany"
+          }
+        ]
+      }
+    },
+    {
+      "question": "For France, what was the mean profit?",
+      "expected": 332.2735798983625,
+      "actual": 332.2736,
+      "correct": true,
+      "status": "success",
+      "ms": 1737.38,
+      "tokens": 1174,
+      "plan": {
+        "tool": "describe",
+        "column": "profit",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "France"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Sum the quantity sold in Italy.",
+      "expected": 6241.0,
+      "actual": 6241,
+      "correct": true,
+      "status": "success",
+      "ms": 1501.892,
+      "tokens": 1172,
+      "plan": {
+        "tool": "describe",
+        "column": "quantity",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Italy"
+          }
+        ]
+      }
+    },
+    {
+      "question": "In Spain, how much did the costs add up to?",
+      "expected": 864578.01,
+      "actual": null,
+      "correct": false,
+      "status": "clarification",
+      "ms": 3798.816,
+      "tokens": 2434,
+      "plan": {
+        "tool": "clarify",
+        "message": "I could not reliably translate this question into a valid analysis. Please specify the metric, grouping or conditions more explicitly."
+      }
+    },
+    {
+      "question": "For Belgium, what was the average discount?",
+      "expected": 7.3592715231788075,
+      "actual": 7.3593,
+      "correct": true,
+      "status": "success",
+      "ms": 1631.907,
+      "tokens": 1175,
+      "plan": {
+        "tool": "describe",
+        "column": "discount",
+        "operation": "mean",
+        "filters": [
+          {
+            "column": "region",
+            "operator": "eq",
+            "value": "Belgium"
+          }
+        ]
+      }
+    }
+  ]
+}

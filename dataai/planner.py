@@ -14,6 +14,7 @@ from config import (
     MAX_QUESTION_LENGTH,
 )
 
+from dataai.comparison import quarter_plan, quarter_request
 from dataai.intent import (
     QuestionIntent,
     inspect_intent,
@@ -609,6 +610,27 @@ def create_clarification(
 # Main planning pipeline
 # --------------------------------------------------
 
+def explicit_ranking(question, metadata):
+    """Match only a named dimension and explicit metric and direction."""
+    match = re.fullmatch(
+        r"(?:which|what) (\w+) has the (highest|lowest) (total|average) (\w+)[?.]?",
+        question.lower(),
+    )
+    if not match:
+        return None
+    dimension, direction, operation, metric = match.groups()
+    if metadata.get(dimension) not in {"categorical", "text", "identifier"}:
+        return None
+    if metadata.get(metric) != "numeric":
+        return None
+    return AnalysisPlan.model_validate({"plan": {
+        "tool": "aggregate", "group_by": dimension, "metric": metric,
+        "operation": "sum" if operation == "total" else "mean",
+        "sort": "descending" if direction == "highest" else "ascending",
+        "limit": 1,
+    }})
+
+
 def explicit_scalar(question, df, metadata):
     """Resolve a simple metric and one unambiguous categorical value locally."""
     match = re.fullmatch(
@@ -621,6 +643,8 @@ def explicit_scalar(question, df, metadata):
     operation, metric, group, value = match.groups()
     metric = metric.lower()
     if metadata.get(metric) != "numeric":
+        return None
+    if len(value) > 250:
         return None
     candidates = [
         name for name, kind in metadata.items()
@@ -687,7 +711,17 @@ def generate_plan(
             start_time=start_time,
         )
 
-    direct = explicit_scalar(question, df, metadata)
+    comparison = quarter_request(question)
+    if comparison:
+        direct = quarter_plan(comparison, metadata)
+        if not direct:
+            return create_clarification(
+                question=question,
+                message="Please use one date column, a numeric metric and an optional categorical grouping.",
+                start_time=start_time,
+            )
+    else:
+        direct = explicit_ranking(question, metadata) or explicit_scalar(question, df, metadata)
     if direct:
         validate_analysis_plan(direct, df, question)
         return PlanningResult(question, direct, 0, (time.perf_counter() - start_time) * 1000, [])

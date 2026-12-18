@@ -1,5 +1,6 @@
 """Central configuration for DataAI."""
 
+import os
 from pathlib import Path
 
 
@@ -48,7 +49,7 @@ MAX_HISTORY_ITEMS = 20
 # --------------------------------------------------
 
 OLLAMA_BASE_URL = "http://127.0.0.1:11434"
-OLLAMA_MODEL = "llama3.2:3b"
+OLLAMA_MODEL = os.getenv("DATAAI_MODEL", "llama3.2:3b")
 
 OLLAMA_TIMEOUT = 120
 OLLAMA_TEMPERATURE = 0.0
@@ -78,5 +79,5 @@ IQR_MULTIPLIER = 1.5
 # --------------------------------------------------
 
 FLASK_HOST = "127.0.0.1"
-FLASK_PORT = 5001
+FLASK_PORT = int(os.getenv("DATAAI_PORT", "5001"))
 FLASK_DEBUG = False

@@ -16,6 +16,7 @@ from dataai.analysis import (
 from dataai.anomaly import anomaly
 from dataai.correlation import correlation
 
+from dataai.comparison import explain_quarters, quarter_request
 from dataai.filtering import (
     filtered_describe,
     filter_data,
@@ -187,6 +188,13 @@ def execute_plan(
             df=df,
             **arguments,
         )
+
+        comparison = quarter_request(question)
+        if comparison and result["interval"] == "quarterly" and not arguments.get("filters"):
+            dimension = comparison[3]
+            if not dimension and "region" in df and df.region.nunique() <= 50:
+                dimension = "region"
+            result["comparison"] = explain_quarters(df, result, dimension)
 
     elif tool == "correlation":
 
