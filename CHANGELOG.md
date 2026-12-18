@@ -19,3 +19,5 @@ Follow the [setup instructions](https://github.com/DenisBallgjini/ai-data-analys
 This version supports one active dataset for one trusted local user. It has no authentication or persistent history. Keep it on localhost. Review the interpretation of each question before relying on an answer.
 
 All 232 automated tests passed locally. On 15 new questions, the default Llama configuration answered nine correctly and requested six clarifications. Qwen answered ten correctly and requested five clarifications. Both runs used the same application rules. See the [evaluation report](https://github.com/DenisBallgjini/ai-data-analyst/blob/v1.0/docs/planner-evaluation.md) for methods and limitations.
+
+GitHub Actions is inactive in this release. The repository includes a workflow template in `docs/test-workflow.yml`.

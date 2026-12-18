@@ -115,7 +115,7 @@ python -m benchmarks.run
 python -m benchmarks.run --paraphrases
 ```
 
-Automated tests use controlled model responses or local rules and can run without Ollama. The [CI workflow](.github/workflows/test.yml) installs dependencies, checks compatibility, runs pytest and checks JavaScript syntax. See [operating limits and deployment plan](docs/operations.md) for the browser checklist and hosting considerations.
+Automated tests use controlled model responses or local rules and can run without Ollama. The [GitHub Actions template](docs/test-workflow.yml) is inactive in v1.0. To enable CI, place it at `.github/workflows/test.yml` with workflow write permission. See [operating limits and deployment plan](docs/operations.md) for the browser checklist and hosting considerations.
 
 ## Verifying the planner across datasets
 
