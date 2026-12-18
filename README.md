@@ -142,3 +142,9 @@ Try these on a file with the corresponding columns.
 The planner matches terms against the uploaded schema, known aliases and detected values. The structured query path calculates results independently with DuckDB and pandas. A disagreement blocks the answer. Some older tools also have numerical checks. Look for an explicit verification message and inspect the matched fields and filters. Two calculations can agree on the wrong interpretation.
 
 See the [evaluation report](docs/planner-evaluation.md) for scores on previously unseen files and instructions for reproducing the runs.
+
+## Author
+
+**[Denis Ballgjini](https://github.com/DenisBallgjini)** · Computer Engineering Student
+
+I built DataAI to explore how people can ask questions about their data in everyday language and check the calculations behind each answer.
