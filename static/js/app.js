@@ -184,6 +184,16 @@ function render(answer) {
     const rule = f => [label(f.column), signs[f.operator], f.value].join(' ');
     put('resultTableDescription', 'Eligible when ' + rule(a.eligible) + ' · Matched when ' + rule(a.outcome));
   }
+  const method = el('resultTableDescription');
+  if (a.verification) {
+    add(method, 'span', 'Numerical check passed · ' + a.verification, 'check-label');
+  }
+  if (a.steps) {
+    const bullets = add(method, 'span', '', 'calculation');
+    a.steps.forEach((s,i) => add(bullets, 'span', (i+1) + '. ' + s));
+    const bindings = Object.entries(a.bindings || {}).map(([phrase, field]) => phrase + ' → ' + field);
+    if (bindings.length) add(bullets, 'span', 'Column matches · ' + bindings.join(' · '));
+  }
   const stats = {...a.summary, ...a.metadata};
   if (a.result.value != null) {
     const card = add(el('resultKpis'), 'div', a.operation + ' · ' + a.column, 'kpi-card');
@@ -210,7 +220,7 @@ function render(answer) {
   const warnings = [...new Set([...answer.warnings,...(insights?.warnings || [])])];
   show('warningsContainer', warnings.length > 0);
   put('warningsContainer', warnings.join(' '));
-  put('executionMetrics', format(m.total_time_ms) + ' ms total · ' + format(m.combined_tokens) + ' tokens');
+  put('executionMetrics', (m.inference_attempts ? 'Model-planned' : 'Local rule') + ' · ' + format(m.total_time_ms) + ' ms total · ' + format(m.combined_tokens) + ' tokens');
   put('analysisPlan', JSON.stringify(answer.plan, null, 2));
   answer.activity.forEach(step=>add(el('executionActivity'), 'p', step.message));
 }

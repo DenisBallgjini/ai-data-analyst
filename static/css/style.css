@@ -133,3 +133,5 @@ tbody tr:hover {background:#152538}
   .kpi-caption {font-size:12px}
 }
 .breakdown h3 {margin:24px 0 12px}
+.check-label {display:block;width:fit-content;margin:10px 0;color:var(--mint);font-weight:600}
+.calculation {display:grid;gap:4px;line-height:1.55;overflow-wrap:anywhere}

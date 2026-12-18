@@ -492,6 +492,10 @@ def generate_visualization(
                        for r in analysis["result"]],
         })
 
+    if tool == "query" and analysis.get("group_by"):
+        chart = aggregation_chart(analysis)
+        chart["layout"]["title"]["text"] = safe_label(analysis["description"])
+        return chart
     if tool == "aggregate":
         return aggregation_chart(analysis)
 

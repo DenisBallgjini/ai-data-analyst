@@ -15,6 +15,9 @@ from dataai.analysis import (
 
 from dataai.anomaly import anomaly
 from dataai.correlation import correlation
+from dataai.relational import execute_query
+from dataai.crosscheck import check_answer
+from dataai.semantics import resolve
 
 from dataai.conditional import Clarify, calculate_monthly, calculate_rate
 from dataai.comparison import explain_quarters, quarter_request
@@ -67,6 +70,7 @@ class PipelineError(RuntimeError):
 # --------------------------------------------------
 
 SUPPORTED_TOOLS = frozenset({
+    "query",
     "rate", "monthly_mean", "count_rows",
     "describe",
     "aggregate",
@@ -155,13 +159,16 @@ def execute_plan(
 
     arguments = plan.get_arguments()
 
+    original = df
     subset_filters = None
     if tool in {"correlation", "anomaly"} and arguments.get("filters"):
         subset_filters = arguments.pop("filters")
         source_rows = len(df)
         df = matched_frame(df, subset_filters)
 
-    if tool == "count_rows":
+    if tool == "query":
+        result = execute_query(df, plan.plan)
+    elif tool == "count_rows":
         with FilterEngine(df) as engine:
             count = engine.count_conditions(**arguments)
         result = {
@@ -257,6 +264,9 @@ def execute_plan(
             "The analytical result is missing required data."
         )
 
+    check_answer(original, result)
+    if tool == "query":
+        result["bindings"] = resolve(question, original.columns).bindings
     validate_json_result(result)
 
     return result
@@ -337,6 +347,8 @@ def describe_execution(
         return f"Computed matched / eligible separately by {arguments['group_by']}."
     if tool == "monthly_mean":
         return f"Computed monthly means of {arguments['metric']}."
+    if tool == "query":
+        return "Compared eligible group sizes and values from DuckDB and Pandas before ranking."
     return "Analytical operation completed."
 
 

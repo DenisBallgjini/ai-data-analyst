@@ -358,6 +358,9 @@ def generate_structured(
         },
     }
 
+    if OLLAMA_MODEL.startswith("qwen3:"):
+        payload["think"] = False
+
     acquired = _INFERENCE_LOCK.acquire(blocking=False)
 
     if not acquired:

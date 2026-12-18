@@ -318,6 +318,10 @@ REPORT_TEMPLATE = """
 
     <section>
         <h2>Calculated results</h2>
+        {% if verification %}<p>Numerical check passed · {{ verification }}</p>{% endif %}
+        {% if steps %}
+        <ol>{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ol>
+        {% endif %}
 
         {% if rows %}
 
@@ -636,6 +640,8 @@ def generate_report(
         question=response.get("question", ""),
         overview=overview,
         findings=findings,
+        verification=analysis.get("verification"),
+        steps=analysis.get("steps", []),
         contributions=analysis.get("contributions", []),
         breakdown=analysis.get("breakdown", ""),
         columns=columns,

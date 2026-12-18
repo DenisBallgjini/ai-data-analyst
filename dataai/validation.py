@@ -19,6 +19,7 @@ from dataai.intent import inspect_intent
 from dataai.profiling import detect_column_type
 from dataai.schemas import AnalysisPlan
 from dataai.requirements import extract
+from dataai.compose import compile_query
 from dataai.comparison import quarter_request
 from dataai.trends import validate_trend_request
 
@@ -185,6 +186,11 @@ def validate_analysis_plan(
     }
 
     try:
+        composed = compile_query(question, df, metadata)
+        if composed or tool == "query":
+            if composed != plan:
+                raise SemanticValidationError("The plan did not preserve all requested steps.")
+            return plan
         required = local_request(question, metadata)
     except Clarify as exc:
         raise SemanticValidationError(str(exc)) from exc

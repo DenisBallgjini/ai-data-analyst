@@ -31,6 +31,7 @@ from dataai.schemas import (
 )
 
 from dataai.requirements import extract
+from dataai.compose import compile_query
 from dataai.validation import (
     SemanticValidationError,
     validate_analysis_plan,
@@ -684,6 +685,13 @@ def generate_plan(
         raise PlanningError(
             "The dataset profile does not match the active dataset."
         )
+
+    try:
+        composed = compile_query(question, df, metadata)
+    except Clarify as exc:
+        return create_clarification(question, str(exc)[:280], start_time)
+    if composed:
+        return PlanningResult(question, composed, 0, (time.perf_counter()-start_time)*1000, [])
 
     intent = inspect_intent(
         question,
