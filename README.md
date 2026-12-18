@@ -1,10 +1,18 @@
-# DataAI
+# DataAI v1.0
 
 Explore a CSV or Excel workbook on your Mac. Ask a question, inspect the calculation, then save an HTML report. DataAI runs the language model locally with Ollama and executes validated operations with Pandas and DuckDB.
 
-[Watch the 25-second walkthrough](docs/demo.mp4) · [Upload screen](docs/welcome.png) · [Dataset profile](docs/overview.png) · [Ranking](docs/ranking.png) · [Mobile view](docs/mobile.png)
+[Download the 30-second demo](https://github.com/DenisBallgjini/ai-data-analyst/releases/download/v1.0/DataAI-v1.0-demo.mp4) · [Release notes](CHANGELOG.md) · [Upload screen](docs/welcome.png) · [Dataset profile](docs/overview.png) · [Ranking](docs/ranking.png) · [Mobile view](docs/mobile.png)
 
 ![Quarterly revenue comparison and regional changes on synthetic data](docs/comparison.png)
+
+## What you can do
+
+- Profile missing values and column types before asking questions.
+- Filter records, rank groups, compare periods and examine correlations.
+- Review matched columns, inspect the execution plan and export a standalone HTML report.
+
+**Designed for one local user.** The app holds one dataset in memory and has no authentication. Keep it on localhost. Upload up to 10 MB, 100,000 rows and 50 columns. See [operating limits](docs/operations.md).
 
 ## Run locally
 
@@ -73,7 +81,18 @@ These operations use local, constrained language patterns. They work with other 
 
 To reproduce the flight checks, use the [nycflights13 flights CSV](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/flights.csv) filtered to months 1–3 of 2013 (80,789 rows). Start Ollama and run `python -m benchmarks.flights /path/to/NYC-flights-Q1.csv`. The script submits eight questions through Flask and compares the results with independent calculations using Python's CSV and statistics libraries.
 
-## Evaluation
+## v1.0 evaluation
+
+All 232 automated tests passed locally. The following end-to-end runs used the same 15 questions on penguin measurements, taxi trips and Gapminder data. The questions and reference calculations were committed before the planner changes.
+
+| Local model | Correct | Asked for clarification | Incorrect answers returned |
+| --- | ---: | ---: | ---: |
+| Llama 3.2 3B (default) | 9/15 | 6 | 0 |
+| Qwen3 4B | 10/15 | 5 | 0 |
+
+The app sometimes struggles with implied filters and unfamiliar column names. Some questions bypass the model. This small sample cannot predict accuracy on your file. See [full results and reproduction steps](docs/planner-evaluation.md).
+
+### Earlier sales benchmarks
 
 These are single runs on one synthetic file, using the same sample throughout development. The questions are correlated and the rules were tuned after observing failures. Results are descriptive and cannot establish general accuracy.
 
@@ -83,7 +102,7 @@ These are single runs on one synthetic file, using the same sample throughout de
 | [After ranking support](benchmarks/results.json) | 50/50 | 30/30 | 20/20 |
 | [Additional phrasings](benchmarks/paraphrases.json) | 8/10 | 0 | 8/10 |
 
-The final 50-case run had median planning-plus-execution times of 25 ms for rule-based questions and 765 ms for model questions, with 23,364 planning tokens in total. This excludes upload, chart rendering and optional finding selection. The two additional misses requested clarification for units sold and costs in Spain. Rephrasing with exact column names can help.
+The earlier 50-case run had median planning-plus-execution times of 25 ms for rule-based questions and 765 ms for model questions, with 23,364 planning tokens in total. This excludes upload, chart rendering and optional finding selection. The two additional misses requested clarification for units sold and costs in Spain. Rephrasing with exact column names can help.
 
 The benchmark compares the tool, metric, operation and numerical answer with Pandas reference calculations. Rankings also check the winning label. It covers five numeric columns, simple statistics, filters and top rankings. It does not evaluate arbitrary business reasoning, every supported tool or model-written prose.
 

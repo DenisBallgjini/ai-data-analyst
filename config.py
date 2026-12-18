@@ -10,7 +10,7 @@ from pathlib import Path
 
 APP_NAME = "DataAI"
 APP_DESCRIPTION = "Intelligent Data Analyst"
-APP_VERSION = "0.1.0"
+APP_VERSION = "1.0.0"
 
 BASE_DIR = Path(__file__).resolve().parent
 
