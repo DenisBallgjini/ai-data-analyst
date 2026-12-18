@@ -1,0 +1,145 @@
+{
+  "model": "qwen3:4b",
+  "correct": 10,
+  "median_ms": 4345.2515,
+  "cases": [
+    {
+      "question": "How much money came in altogether?",
+      "correct": true,
+      "ms": 20388.245,
+      "tokens": 1139,
+      "plan": {
+        "tool": "describe",
+        "column": "income",
+        "operation": "sum",
+        "filters": null
+      }
+    },
+    {
+      "question": "Give me the median rating.",
+      "correct": true,
+      "ms": 3433.894,
+      "tokens": 1151,
+      "plan": {
+        "tool": "describe",
+        "column": "rating",
+        "operation": "median",
+        "filters": null
+      }
+    },
+    {
+      "question": "How many units were sold in total? Use units.",
+      "correct": true,
+      "ms": 4108.643,
+      "tokens": 1143,
+      "plan": {
+        "tool": "describe",
+        "column": "units",
+        "operation": "sum",
+        "filters": null
+      }
+    },
+    {
+      "question": "Which team reported the lowest average expenses?",
+      "correct": true,
+      "ms": 4797.387,
+      "tokens": 1175,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "team",
+        "metric": "expenses",
+        "operation": "mean",
+        "sort": "ascending",
+        "limit": 1,
+        "filters": null
+      }
+    },
+    {
+      "question": "List the three branches with the highest total income.",
+      "correct": true,
+      "ms": 4821.187,
+      "tokens": 1164,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "branch",
+        "metric": "income",
+        "operation": "sum",
+        "sort": "descending",
+        "limit": 3,
+        "filters": null
+      }
+    },
+    {
+      "question": "Compare mean rating across teams.",
+      "correct": true,
+      "ms": 4515.633,
+      "tokens": 1167,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "team",
+        "metric": "rating",
+        "operation": "mean",
+        "sort": "descending",
+        "limit": 10,
+        "filters": null
+      }
+    },
+    {
+      "question": "For the East branch, how much income did we make?",
+      "correct": true,
+      "ms": 5406.23,
+      "tokens": 1176,
+      "plan": {
+        "tool": "describe",
+        "column": "income",
+        "operation": "sum",
+        "filters": [
+          {
+            "column": "branch",
+            "operator": "eq",
+            "value": "East"
+          }
+        ]
+      }
+    },
+    {
+      "question": "How closely do expenses and income move together?",
+      "correct": true,
+      "ms": 2884.007,
+      "tokens": 1157,
+      "plan": {
+        "tool": "correlation",
+        "column_x": "expenses",
+        "column_y": "income",
+        "filters": null
+      }
+    },
+    {
+      "question": "What's the maximum number of units in a single observation?",
+      "correct": true,
+      "ms": 2461.18,
+      "tokens": 1144,
+      "plan": {
+        "tool": "describe",
+        "column": "units",
+        "operation": "max",
+        "filters": null
+      }
+    },
+    {
+      "question": "Rank teams by total units from smallest to largest.",
+      "correct": true,
+      "ms": 4174.87,
+      "tokens": 1166,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "team",
+        "metric": "units",
+        "operation": "sum",
+        "sort": "ascending",
+        "limit": 100,
+        "filters": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+{
+  "commit": "211c8b876cd26857a1d20c397d090ba86a3020ad",
+  "model": "qwen3:4b",
+  "inputs": {
+    "penguins": "e07636bd8af74260099ea2f8678e2eabbf35def579940cc76f67061ee16c06c1",
+    "taxis": "08d6d71784dbaa2651fee37fc03389754194c05d72d2d19cbc2c799dea6ac09d",
+    "gap": "714f8a23e9d7429052a1e9b45d20b9adeb64f46c067ed46320e68182e4607b6d"
+  },
+  "cases": [
+    {
+      "dataset": "penguins",
+      "question": "Which island has the heaviest penguins on average?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "island",
+        "metric": "body_mass_g",
+        "operation": "mean",
+        "sort": "descending",
+        "limit": 1,
+        "filters": null
+      },
+      "ms": 4485.063,
+      "attempts": 1,
+      "actual": [
+        [
+          "Biscoe",
+          4716.018
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "Biscoe",
+          4716.017964071856
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "penguins",
+      "question": "Rank species by median flipper length in mm for females only, highest first.",
+      "status": "clarification",
+      "message": "I could not reliably translate this question into a valid analysis. Please specify the metric, grouping or conditions more explicitly.",
+      "plan": {
+        "tool": "clarify",
+        "message": "I could not reliably translate this question into a valid analysis. Please specify the metric, grouping or conditions more explicitly."
+      },
+      "ms": 14060.875,
+      "attempts": 2,
+      "expected": [
+        [
+          "Gentoo",
+          212.0
+        ],
+        [
+          "Chinstrap",
+          192.0
+        ],
+        [
+          "Adelie",
+          188.0
+        ]
+      ],
+      "correct": false
+    },
+    {
+      "dataset": "penguins",
+      "question": "Among penguins with body mass over 4000 grams, how strongly are bill length and bill depth correlated?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "correlation",
+        "column_x": "bill_length_mm",
+        "column_y": "bill_depth_mm",
+        "filters": [
+          {
+            "column": "body_mass_g",
+            "operator": "gt",
+            "value": 4000
+          }
+        ]
+      },
+      "ms": 8766.337,
+      "attempts": 2,
+      "actual": -0.186318,
+      "verification": "DuckDB + Pandas",
+      "expected": -0.18631764750832688,
+      "correct": true
+    },
+    {
+      "dataset": "penguins",
+      "question": "How many records have bill_length_mm > 50 OR flipper_length_mm >= 220?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [
+          [
+            {
+              "column": "bill_length_mm",
+              "op": "gt",
+              "value": 50.0
+            }
+          ],
+          [
+            {
+              "column": "flipper_length_mm",
+              "op": "gte",
+              "value": 220.0
+            }
+          ]
+        ],
+        "metric": null,
+        "math_op": null,
+        "operand": null,
+        "operation": "count",
+        "group_by": null,
+        "minimum_rows": 1,
+        "compare": null,
+        "ascending": false,
+        "limit": 100
+      },
+      "ms": 21.626,
+      "attempts": 0,
+      "actual": 77.0,
+      "verification": "DuckDB + Pandas",
+      "expected": 77.0,
+      "correct": true
+    },
+    {
+      "dataset": "penguins",
+      "question": "For each species, what percentage of rows with body_mass_g >= 3500 have bill_depth_mm < 17?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "rate",
+        "group_by": "species",
+        "eligible": {
+          "column": "body_mass_g",
+          "operator": "gte",
+          "value": 3500.0
+        },
+        "outcome": {
+          "column": "bill_depth_mm",
+          "operator": "lt",
+          "value": 17.0
+        }
+      },
+      "ms": 28.137,
+      "attempts": 0,
+      "actual": [
+        [
+          "Gentoo",
+          95.121951
+        ],
+        [
+          "Chinstrap",
+          3.921569
+        ],
+        [
+          "Adelie",
+          3.092784
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "Gentoo",
+          95.1219512195122
+        ],
+        [
+          "Chinstrap",
+          3.9215686274509802
+        ],
+        [
+          "Adelie",
+          3.0927835051546393
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "taxis",
+      "question": "Which three pickup boroughs had the highest average fare for trips with at least two passengers?",
+      "status": "clarification",
+      "message": "I could not reliably translate this question into a valid analysis. Please specify the metric, grouping or conditions more explicitly.",
+      "plan": {
+        "tool": "clarify",
+        "message": "I could not reliably translate this question into a valid analysis. Please specify the metric, grouping or conditions more explicitly."
+      },
+      "ms": 12829.997,
+      "attempts": 2,
+      "expected": [
+        [
+          "Queens",
+          30.174342105263158
+        ],
+        [
+          "Brooklyn",
+          15.798245614035087
+        ],
+        [
+          "Bronx",
+          14.35
+        ]
+      ],
+      "correct": false
+    },
+    {
+      "dataset": "taxis",
+      "question": "Rank payment methods by average tip divided by fare per ride, excluding zero fares.",
+      "status": "clarification",
+      "message": "State exclusions with an explicit positive condition.",
+      "plan": {
+        "tool": "clarify",
+        "message": "State exclusions with an explicit positive condition."
+      },
+      "ms": 0.435,
+      "attempts": 0,
+      "expected": [
+        [
+          "credit card",
+          0.2378156259887529
+        ],
+        [
+          "cash",
+          0.0
+        ]
+      ],
+      "correct": false
+    },
+    {
+      "dataset": "taxis",
+      "question": "Compare the average distance by color for trips where passengers = 1 and fare > 10, highest first.",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "color",
+        "metric": "distance",
+        "operation": "mean",
+        "sort": "descending",
+        "limit": 10,
+        "filters": [
+          {
+            "column": "passengers",
+            "operator": "eq",
+            "value": 1
+          },
+          {
+            "column": "fare",
+            "operator": "gt",
+            "value": 10
+          }
+        ]
+      },
+      "ms": 8186.895,
+      "attempts": 1,
+      "actual": [
+        [
+          "green",
+          6.1943
+        ],
+        [
+          "yellow",
+          5.3099
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "green",
+          6.1942676767676765
+        ],
+        [
+          "yellow",
+          5.309871951219512
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "taxis",
+      "question": "Which pickup zone had the highest mean total for groups with at least 50 records?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [],
+        "metric": "total",
+        "math_op": null,
+        "operand": null,
+        "operation": "mean",
+        "group_by": "pickup_zone",
+        "minimum_rows": 50,
+        "compare": null,
+        "ascending": false,
+        "limit": 1
+      },
+      "ms": 25.05,
+      "attempts": 0,
+      "actual": [
+        [
+          "JFK Airport",
+          55.33695364
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "JFK Airport",
+          55.3369536423841
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "taxis",
+      "question": "How many rides had no tip but paid a toll?",
+      "status": "clarification",
+      "message": "I could not reliably translate this question into a valid analysis. Please specify the metric, grouping or conditions more explicitly.",
+      "plan": {
+        "tool": "clarify",
+        "message": "I could not reliably translate this question into a valid analysis. Please specify the metric, grouping or conditions more explicitly."
+      },
+      "ms": 14742.244,
+      "attempts": 2,
+      "expected": 113.0,
+      "correct": false
+    },
+    {
+      "dataset": "gap",
+      "question": "For each continent, how much did average life expectancy change from 1952 to 2007?",
+      "status": "clarification",
+      "message": "Specify an aggregation such as average, median or sum and its numeric field.",
+      "plan": {
+        "tool": "clarify",
+        "message": "Specify an aggregation such as average, median or sum and its numeric field."
+      },
+      "ms": 0.722,
+      "attempts": 0,
+      "expected": [
+        [
+          "Asia",
+          24.414090909090916
+        ],
+        [
+          "Americas",
+          20.328279999999992
+        ],
+        [
+          "Africa",
+          15.670538461538463
+        ],
+        [
+          "Europe",
+          13.240099999999998
+        ],
+        [
+          "Oceania",
+          11.464500000000001
+        ]
+      ],
+      "correct": false
+    },
+    {
+      "dataset": "gap",
+      "question": "In 2007, which five countries had the largest populations?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "aggregate",
+        "group_by": "country",
+        "metric": "pop",
+        "operation": "sum",
+        "sort": "descending",
+        "limit": 5,
+        "filters": [
+          {
+            "column": "year",
+            "operator": "eq",
+            "value": 2007
+          }
+        ]
+      },
+      "ms": 6615.909,
+      "attempts": 1,
+      "actual": [
+        [
+          "China",
+          1318683096.0
+        ],
+        [
+          "India",
+          1110396331.0
+        ],
+        [
+          "United States",
+          301139947.0
+        ],
+        [
+          "Indonesia",
+          223547000.0
+        ],
+        [
+          "Brazil",
+          190010647.0
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "China",
+          1318683096.0
+        ],
+        [
+          "India",
+          1110396331.0
+        ],
+        [
+          "United States",
+          301139947.0
+        ],
+        [
+          "Indonesia",
+          223547000.0
+        ],
+        [
+          "Brazil",
+          190010647.0
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "gap",
+      "question": "What was the median GDP per capita in Asia in 1997?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "describe",
+        "column": "gdppercap",
+        "operation": "median",
+        "filters": [
+          {
+            "column": "continent",
+            "operator": "eq",
+            "value": "Asia"
+          },
+          {
+            "column": "year",
+            "operator": "eq",
+            "value": 1997
+          }
+        ]
+      },
+      "ms": 6587.885,
+      "attempts": 1,
+      "actual": 3645.3796,
+      "verification": "DuckDB + Pandas",
+      "expected": 3645.379572,
+      "correct": true
+    },
+    {
+      "dataset": "gap",
+      "question": "What is the correlation between lifeExp and gdpPercap where year = 2002?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "correlation",
+        "column_x": "lifeexp",
+        "column_y": "gdppercap",
+        "filters": [
+          {
+            "column": "year",
+            "operator": "eq",
+            "value": 2002
+          }
+        ]
+      },
+      "ms": 41.387,
+      "attempts": 0,
+      "actual": 0.681858,
+      "verification": "DuckDB + Pandas",
+      "expected": 0.6818577877946368,
+      "correct": true
+    },
+    {
+      "dataset": "gap",
+      "question": "Rank continents by mean lifeExp in 1987, lowest first.",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [
+          [
+            {
+              "column": "year",
+              "op": "eq",
+              "value": 1987
+            }
+          ]
+        ],
+        "metric": "lifeexp",
+        "math_op": null,
+        "operand": null,
+        "operation": "mean",
+        "group_by": "continent",
+        "minimum_rows": 1,
+        "compare": null,
+        "ascending": true,
+        "limit": 100
+      },
+      "ms": 22.33,
+      "attempts": 0,
+      "actual": [
+        [
+          "Africa",
+          53.34478846
+        ],
+        [
+          "Asia",
+          64.85118182
+        ],
+        [
+          "Americas",
+          68.09072
+        ],
+        [
+          "Europe",
+          73.64216667
+        ],
+        [
+          "Oceania",
+          75.32
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "Africa",
+          53.344788461538464
+        ],
+        [
+          "Asia",
+          64.85118181818181
+        ],
+        [
+          "Americas",
+          68.09072
+        ],
+        [
+          "Europe",
+          73.64216666666667
+        ],
+        [
+          "Oceania",
+          75.32
+        ]
+      ],
+      "correct": true
+    }
+  ]
+}

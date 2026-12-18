@@ -56,7 +56,7 @@ flowchart LR
   H --> L[Local Plotly charts]
 ```
 
-- **Planning** uses exact patterns for selected rankings, filtered metrics and quarter comparisons. Other questions use a structured model response. The planner can retry once. The application supports one analytical tool per plan.
+- **Planning** uses exact patterns for selected rankings, filtered metrics and quarter comparisons. Other questions use a structured model response. The planner can retry once. A structured query can combine filtering, arithmetic, grouping, group-size constraints, year comparisons and ranking.
 - **Execution** handles descriptive statistics, grouped aggregation, filtered records, trends, Pearson correlation and IQR outliers. The model cannot submit arbitrary SQL or Python through the plan interface.
 - **Explanations** come from calculated findings. Ollama can select findings to display. If selection fails, deterministic findings remain available. A failed model planning call can still prevent an answer.
 - **Presentation** uses Flask, vanilla JavaScript and a locally distributed [Plotly.js 3.1.0](static/vendor/plotly.LICENSE) bundle. No chart CDN is needed at runtime.
@@ -105,7 +105,19 @@ The planner matches explicit metrics, operations, grouping fields, ranking limit
 - Correlations and outliers can use the same validated row filters as grouped calculations. Inspect the displayed subset and counts.
 - Row counts accept 2–12 numeric conditions connected entirely by AND or entirely by OR. Each row counts once. Mixed expressions require clarification.
 - Grouped rates use separate eligibility and outcome conditions. Use actual column names when terminology is ambiguous.
-- Ordinary analytics support at most two filters, one grouping column and one metric. A single answer cannot represent an arbitrary multi-step analysis.
+- The original aggregate tool supports two filters and a single metric. Structured queries support up to 24 conditions and one grouping column. Language coverage is narrower than the plan schema. Joins and arbitrary sequences of operations remain unsupported.
 
 For the seven original diamond questions download [Seaborn diamonds.csv](https://github.com/mwaskom/seaborn-data/blob/master/diamonds.csv) and run
 `python -m benchmarks.diamonds /path/to/diamonds.csv`. The benchmark calculates reference results independently with Python's csv and statistics modules. These prompts were used in development and are regression checks. Tests in `tests/test_requirements.py` exercise other schemas, incomplete proposals and ambiguous requests.
+
+
+## Multi-step questions and verification
+
+Try these on a file with the corresponding columns.
+
+- Which manufacturer has the largest average gap between highway and city MPG? Only include manufacturers with at least 10 records.
+- For each vehicle class, how much did average highway MPG change from 1999 to 2008?
+
+The planner matches terms against the uploaded schema, known aliases and detected values. The structured query path calculates results independently with DuckDB and pandas. A disagreement blocks the answer. Some older tools also have numerical checks. Look for an explicit verification message and inspect the matched fields and filters. Two calculations can agree on the wrong interpretation.
+
+See the [evaluation report](docs/planner-evaluation.md) for scores on previously unseen files and instructions for reproducing the runs.

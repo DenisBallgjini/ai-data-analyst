@@ -1,0 +1,507 @@
+{
+  "commit": "211c8b876cd26857a1d20c397d090ba86a3020ad",
+  "model": "llama3.2:3b",
+  "inputs": {
+    "mpg": "bf9c69357af880a870922bfa2156cbae6b2859a924cdcea6a837a8706c86f757"
+  },
+  "cases": [
+    {
+      "dataset": "mpg",
+      "question": "For 2008 vehicles with four cylinders, rank manufacturers by average highway MPG, highest first.",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [
+          [
+            {
+              "column": "cyl",
+              "op": "eq",
+              "value": 4.0
+            },
+            {
+              "column": "year",
+              "op": "eq",
+              "value": 2008
+            }
+          ]
+        ],
+        "metric": "hwy",
+        "math_op": null,
+        "operand": null,
+        "operation": "mean",
+        "group_by": "manufacturer",
+        "minimum_rows": 1,
+        "compare": null,
+        "ascending": false,
+        "limit": 100
+      },
+      "ms": 41.686,
+      "attempts": 0,
+      "actual": [
+        [
+          "honda",
+          33.75
+        ],
+        [
+          "nissan",
+          31.5
+        ],
+        [
+          "toyota",
+          31.14285714
+        ],
+        [
+          "chevrolet",
+          30.0
+        ],
+        [
+          "audi",
+          29.0
+        ],
+        [
+          "hyundai",
+          29.0
+        ],
+        [
+          "volkswagen",
+          28.83333333
+        ],
+        [
+          "subaru",
+          25.625
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "honda",
+          33.75
+        ],
+        [
+          "nissan",
+          31.5
+        ],
+        [
+          "toyota",
+          31.142857142857142
+        ],
+        [
+          "chevrolet",
+          30.0
+        ],
+        [
+          "audi",
+          29.0
+        ],
+        [
+          "hyundai",
+          29.0
+        ],
+        [
+          "volkswagen",
+          28.833333333333332
+        ],
+        [
+          "subaru",
+          25.625
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "mpg",
+      "question": "By class, what percentage of rows with cyl >= 6 have hwy >= 25?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "rate",
+        "group_by": "class",
+        "eligible": {
+          "column": "cyl",
+          "operator": "gte",
+          "value": 6.0
+        },
+        "outcome": {
+          "column": "hwy",
+          "operator": "gte",
+          "value": 25.0
+        }
+      },
+      "ms": 33.294,
+      "attempts": 0,
+      "actual": [
+        [
+          "midsize",
+          92.0
+        ],
+        [
+          "compact",
+          76.923077
+        ],
+        [
+          "2seater",
+          60.0
+        ],
+        [
+          "subcompact",
+          25.0
+        ],
+        [
+          "minivan",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ],
+        [
+          "suv",
+          0.0
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "midsize",
+          92.0
+        ],
+        [
+          "compact",
+          76.92307692307693
+        ],
+        [
+          "2seater",
+          60.0
+        ],
+        [
+          "subcompact",
+          25.0
+        ],
+        [
+          "minivan",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ],
+        [
+          "suv",
+          0.0
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "mpg",
+      "question": "For front-wheel-drive vehicles only (drv = f), what is the Pearson correlation between displ and hwy?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "correlation",
+        "column_x": "displ",
+        "column_y": "hwy",
+        "filters": [
+          {
+            "column": "drv",
+            "operator": "eq",
+            "value": "f"
+          }
+        ]
+      },
+      "ms": 2988.404,
+      "attempts": 1,
+      "actual": -0.60034,
+      "verification": "DuckDB + Pandas",
+      "expected": -0.6003404478676863,
+      "correct": true
+    },
+    {
+      "dataset": "mpg",
+      "question": "How many vehicles have cyl >= 8 OR hwy < 18? Count each vehicle only once.",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [
+          [
+            {
+              "column": "cyl",
+              "op": "gte",
+              "value": 8.0
+            }
+          ],
+          [
+            {
+              "column": "hwy",
+              "op": "lt",
+              "value": 18.0
+            }
+          ]
+        ],
+        "metric": null,
+        "math_op": null,
+        "operand": null,
+        "operation": "count",
+        "group_by": null,
+        "minimum_rows": 1,
+        "compare": null,
+        "ascending": false,
+        "limit": 100
+      },
+      "ms": 20.589,
+      "attempts": 0,
+      "actual": 83.0,
+      "verification": "DuckDB + Pandas",
+      "expected": 83.0,
+      "correct": true
+    },
+    {
+      "dataset": "mpg",
+      "question": "Which three models have the highest median city MPG among vehicles with engine displacement under 2.5 litres?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [
+          [
+            {
+              "column": "displ",
+              "op": "lt",
+              "value": 2.5
+            }
+          ]
+        ],
+        "metric": "cty",
+        "math_op": null,
+        "operand": null,
+        "operation": "median",
+        "group_by": "model",
+        "minimum_rows": 1,
+        "compare": null,
+        "ascending": false,
+        "limit": 3
+      },
+      "ms": 21.943,
+      "attempts": 0,
+      "actual": [
+        [
+          "corolla",
+          26.0
+        ],
+        [
+          "new beetle",
+          25.0
+        ],
+        [
+          "civic",
+          24.0
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "corolla",
+          26.0
+        ],
+        [
+          "new beetle",
+          25.0
+        ],
+        [
+          "civic",
+          24.0
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "mpg",
+      "question": "For each vehicle class, how much did average highway MPG change from 1999 to 2008?",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [],
+        "metric": "hwy",
+        "math_op": null,
+        "operand": null,
+        "operation": "mean",
+        "group_by": "class",
+        "minimum_rows": 1,
+        "compare": {
+          "column": "year",
+          "start": 1999,
+          "end": 2008,
+          "percent": false
+        },
+        "ascending": false,
+        "limit": 100
+      },
+      "ms": 33.432,
+      "attempts": 0,
+      "actual": [
+        [
+          "midsize",
+          1.54761905
+        ],
+        [
+          "suv",
+          1.0846395
+        ],
+        [
+          "compact",
+          0.80727273
+        ],
+        [
+          "2seater",
+          0.5
+        ],
+        [
+          "pickup",
+          0.12867647
+        ],
+        [
+          "minivan",
+          -0.3
+        ],
+        [
+          "subcompact",
+          -1.875
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "midsize",
+          1.5476190476190474
+        ],
+        [
+          "suv",
+          1.084639498432601
+        ],
+        [
+          "compact",
+          0.8072727272727249
+        ],
+        [
+          "2seater",
+          0.5
+        ],
+        [
+          "pickup",
+          0.1286764705882355
+        ],
+        [
+          "minivan",
+          -0.3000000000000007
+        ],
+        [
+          "subcompact",
+          -1.875
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "mpg",
+      "question": "Which manufacturer has the largest average gap between highway and city MPG? Only include manufacturers with at least 10 records.",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [],
+        "metric": "hwy",
+        "math_op": "subtract",
+        "operand": "cty",
+        "operation": "mean",
+        "group_by": "manufacturer",
+        "minimum_rows": 10,
+        "compare": null,
+        "ascending": false,
+        "limit": 1
+      },
+      "ms": 19.168,
+      "attempts": 0,
+      "actual": [
+        [
+          "audi",
+          8.83333333
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "audi",
+          8.833333333333334
+        ]
+      ],
+      "correct": true
+    },
+    {
+      "dataset": "mpg",
+      "question": "Rank the top 3 manufacturers by median hwy where year = 2008 and displ >= 3.",
+      "status": "success",
+      "message": null,
+      "plan": {
+        "tool": "query",
+        "any_of": [
+          [
+            {
+              "column": "year",
+              "op": "eq",
+              "value": 2008.0
+            },
+            {
+              "column": "displ",
+              "op": "gte",
+              "value": 3.0
+            }
+          ]
+        ],
+        "metric": "hwy",
+        "math_op": null,
+        "operand": null,
+        "operation": "median",
+        "group_by": "manufacturer",
+        "minimum_rows": 1,
+        "compare": null,
+        "ascending": false,
+        "limit": 3
+      },
+      "ms": 19.118,
+      "attempts": 0,
+      "actual": [
+        [
+          "hyundai",
+          28.0
+        ],
+        [
+          "pontiac",
+          26.5
+        ],
+        [
+          "volkswagen",
+          26.0
+        ]
+      ],
+      "verification": "DuckDB + Pandas",
+      "expected": [
+        [
+          "hyundai",
+          28.0
+        ],
+        [
+          "pontiac",
+          26.5
+        ],
+        [
+          "volkswagen",
+          26.0
+        ]
+      ],
+      "correct": true
+    }
+  ]
+}
