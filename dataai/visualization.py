@@ -498,6 +498,9 @@ def generate_visualization(
         and analysis.get("column_type") == "numeric"
         and analysis.get("operation") == "summary"
     ):
+        if analysis.get("filters"):
+            from dataai.filtering import matched_frame
+            df = matched_frame(df, analysis["filters"])
         return histogram_chart(analysis, df)
 
     # Individual metrics and filtered records will be

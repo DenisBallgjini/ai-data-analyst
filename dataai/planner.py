@@ -94,7 +94,10 @@ Never calculate numerical results yourself.
 AVAILABLE TOOLS
 
 describe:
-Calculate statistics for a single column.
+Calculate statistics for a single column, optionally with filters.
+Use describe for a single total or average within one category.
+Example: total income in London
+{"plan":{"tool":"describe","column":"income","operation":"sum","filters":[{"column":"city","operator":"eq","value":"London"}]}}
 
 aggregate:
 Group records and calculate a metric.
@@ -164,7 +167,7 @@ Only include conditions explicitly requested by the user.
 Never invent dates, countries, products or numerical thresholds.
 
 When no filter is requested, omit filters or use null
-for aggregate and trend plans.
+for describe, aggregate and trend plans.
 
 Use no more than two filtering conditions.
 
@@ -606,6 +609,33 @@ def create_clarification(
 # Main planning pipeline
 # --------------------------------------------------
 
+def explicit_scalar(question, df, metadata):
+    """Resolve a simple metric and one unambiguous categorical value locally."""
+    match = re.fullmatch(
+        r"(?:(?:what is|show|give me) )?(?:the )?(total|average|mean|sum) "
+        r"(?:of )?(\w+)(?: by (\w+))? (?:in|for) (.+?)"
+        r"(?: only)?[?.]?", question, re.I,
+    )
+    if not match:
+        return None
+    operation, metric, group, value = match.groups()
+    metric = metric.lower()
+    if metadata.get(metric) != "numeric":
+        return None
+    candidates = [
+        name for name, kind in metadata.items()
+        if kind == "categorical"
+        and df[name].astype("str").str.casefold().eq(value.casefold()).any()
+    ]
+    if len(candidates) != 1 or (group and group.lower() != candidates[0]):
+        return None
+    return AnalysisPlan.model_validate({"plan": {
+        "tool": "describe", "column": metric,
+        "operation": "sum" if operation.lower() in ("total", "sum") else "mean",
+        "filters": [{"column": candidates[0], "operator": "eq", "value": value}],
+    }})
+
+
 def generate_plan(
     question: str,
     profile: dict,
@@ -656,6 +686,11 @@ def generate_plan(
             ),
             start_time=start_time,
         )
+
+    direct = explicit_scalar(question, df, metadata)
+    if direct:
+        validate_analysis_plan(direct, df, question)
+        return PlanningResult(question, direct, 0, (time.perf_counter() - start_time) * 1000, [])
 
     schema = build_dynamic_schema(
         metadata,

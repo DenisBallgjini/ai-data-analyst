@@ -17,6 +17,7 @@ from dataai.anomaly import anomaly
 from dataai.correlation import correlation
 
 from dataai.filtering import (
+    filtered_describe,
     filter_data,
     filtered_aggregate,
 )
@@ -151,7 +152,8 @@ def execute_plan(
 
     if tool == "describe":
 
-        result = describe(
+        calculate = filtered_describe if arguments.get("filters") else describe
+        result = calculate(
             df=df,
             **arguments,
         )

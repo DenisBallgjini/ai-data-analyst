@@ -132,6 +132,10 @@ def read_csv(content: bytes) -> pd.DataFrame:
             StringIO(text),
             header=0,
             names=columns,
+            dtype={
+                name: "str" for name in columns
+                if re.search(r"(^id_|(^|_)(id|uuid|code|zip|postcode|sku)$)", name)
+            },
             nrows=MAX_ROWS + 1,
             keep_default_na=False,
             na_values=[""],

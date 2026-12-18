@@ -15,6 +15,7 @@ from config import (
 from dataai.analysis import (
     AnalysisError,
     aggregate,
+    describe,
     validate_column,
 )
 
@@ -459,6 +460,27 @@ def filter_data(
 # --------------------------------------------------
 # Conditional aggregation
 # --------------------------------------------------
+
+def matched_frame(df: pd.DataFrame, filters: list[dict]) -> pd.DataFrame:
+    """Return all matching rows, without the preview limit."""
+    with FilterEngine(df) as engine:
+        subset = engine._filtered_dataset(filters)
+    if subset.empty:
+        raise AnalysisError("No records matched the requested conditions.")
+    return subset
+
+
+def filtered_describe(df, filters, **arguments):
+    started = time.perf_counter()
+    subset = matched_frame(df, filters)
+    response = describe(subset, **arguments)
+    response["filters"] = filters
+    response["metadata"].update(
+        source_rows=len(df), matched_rows=len(subset),
+        execution_time_ms=round((time.perf_counter() - started) * 1000, 3),
+    )
+    return response
+
 
 def filtered_aggregate(
     df: pd.DataFrame,

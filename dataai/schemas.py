@@ -164,6 +164,7 @@ class DescribePlan(StrictSchema):
     column: ColumnName
 
     operation: DescribeOperation = "summary"
+    filters: FilterList | None = None
 
 
 # --------------------------------------------------
