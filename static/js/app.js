@@ -102,12 +102,27 @@ function displayDataset(data) {
   table('datasetPreview', preview);
   table('columnProfileTable', columns.map(({statistics, ...fields}) => fields));
   table('statisticsTable', columns.filter(c => c.semantic_type === 'numeric').map(c => ({column:c.name,...c.statistics})));
-  const metric = columns.find(c=>c.name === 'revenue' && c.semantic_type === 'numeric') || columns.find(c=>c.semantic_type === 'numeric');
-  const group = columns.find(c=>c.name === 'region' && c.semantic_type === 'categorical') || columns.find(c=>c.semantic_type === 'categorical');
-  const questions = metric ? ['What is the total ' + metric.name + '?', 'What is the average ' + metric.name + '?'] : ['Count unique values in ' + columns[0].name];
-  if (group && metric) questions.push('Which ' + group.name + ' has the highest total ' + metric.name + '?');
-  if (metric && columns.filter(c=>c.semantic_type === 'datetime').length === 1) {
-    questions.push('Compare ' + metric.name + ' over the last two quarters' + (group ? ' by ' + group.name : ''));
+  const numeric = columns.filter(c => c.semantic_type === 'numeric'
+    && !/^(year|month|day|hour|minute|flight|.*_time|index|unnamed_\d+)$/.test(c.name));
+  const metric = numeric.find(c => c.name === 'revenue') || numeric[0];
+  const groups = columns.filter(c => c.semantic_type === 'categorical' && c.unique_count > 1);
+  const group = groups.find(c => ['region','origin'].includes(c.name)) || groups[0];
+  const questions = [];
+  if (metric) {
+    questions.push('What is the average ' + metric.name + '?');
+    if (group) questions.push('Which ' + group.name + ' has the highest average ' + metric.name + '?');
+    if (numeric.length > 1) {
+      questions.push('What is the correlation between ' + metric.name + ' and ' +
+        numeric.find(c => c !== metric).name + '?');
+    }
+    const dates = columns.filter(c => c.semantic_type === 'datetime');
+    if (dates.length === 1 && dates[0].statistics.range_days >= 90 && metric.name === 'revenue') {
+      questions.push('Compare revenue over the last two quarters' + (group ? ' by ' + group.name : ''));
+    }
+  } else if (group) questions.push('Count unique values in ' + group.name);
+  if (['dep_delay','arr_delay'].every(name => numeric.some(c => c.name === name))
+      && groups.some(c => c.name === 'origin')) {
+    questions.push('By origin, what percentage of flights with dep_delay >= 30 have arr_delay <= 0?');
   }
   for (const id of ['overviewSuggestions','analysisSuggestions']) {
     questions.forEach(q => { add(el(id), 'button', q).onclick = () => analyze(q); });
@@ -148,10 +163,7 @@ function render(answer) {
   if (answer.status !== 'success') {
     show('responseMessage', true);
     put('responseMessageTitle', label(answer.status));
-    const metric = dataset.profile.columns.find(c => c.semantic_type === 'numeric');
-    const hint = answer.status === 'clarification' && metric
-      ? ' Try “What is the total ' + metric.name + '?” or use a column from Dataset.' : '';
-    put('responseMessageText', (answer.message || 'Please rephrase your question.') + hint);
+    put('responseMessageText', answer.message || 'Please rephrase your question.');
     return;
   }
   show('analysisResults', true);
@@ -162,6 +174,11 @@ function render(answer) {
   const rows = Array.isArray(a.result) ? a.result : [a.result];
   table('resultTable', rows);
   put('resultTableDescription', a.filters?.map(f=>[f.column,f.operator,f.value].join(' ')).join(' · ') || '');
+  if (a.tool === 'rate') {
+    const signs = {gte:'≥', lte:'≤', gt:'>', lt:'<', eq:'='};
+    const rule = f => [label(f.column), signs[f.operator], f.value].join(' ');
+    put('resultTableDescription', 'Eligible when ' + rule(a.eligible) + ' · Matched when ' + rule(a.outcome));
+  }
   const stats = {...a.summary, ...a.metadata};
   if (a.result.value != null) {
     const card = add(el('resultKpis'), 'div', a.operation + ' · ' + a.column, 'kpi-card');

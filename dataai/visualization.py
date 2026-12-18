@@ -481,6 +481,17 @@ def generate_visualization(
 
     tool = analysis.get("tool")
 
+    if tool in {"rate", "monthly_mean"}:
+        rate = tool == "rate"
+        return aggregation_chart({
+            "group_by": analysis["group_by"] if rate else "month",
+            "metric": "eligible records (%)" if rate else analysis["metric"],
+            "operation": "share" if rate else "mean",
+            "result": [{"group_value": r["group_value" if rate else "month"],
+                        "metric_value": r["percentage" if rate else "mean"]}
+                       for r in analysis["result"]],
+        })
+
     if tool == "aggregate":
         return aggregation_chart(analysis)
 

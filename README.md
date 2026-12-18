@@ -61,6 +61,18 @@ flowchart LR
 - **Explanations** come from calculated findings. Ollama can select findings to display. If selection fails, deterministic findings remain available. A failed model planning call can still prevent an answer.
 - **Presentation** uses Flask, vanilla JavaScript and a locally distributed [Plotly.js 3.1.0](static/vendor/plotly.LICENSE) bundle. No chart CDN is needed at runtime.
 
+## Conditional rates and monthly comparisons
+
+Try these questions on a single year of flight data with numeric delay and month columns.
+
+- **By origin, what percentage of flights with dep_delay >= 30 have arr_delay <= 0?** For each origin, the denominator counts flights meeting the departure threshold with usable arrival times. The numerator counts eligible flights arriving on time or early. Missing groups and groups with no eligible flights are omitted. Zero successes produce 0%.
+- **Compare January and March average dep_delay for origin EWR.** The signed change subtracts the first mean from the second. Reversing the months reverses the sign.
+- **Show average dep_delay by month for origin EWR, sorted by highest average first.** Missing measurements are excluded. When a year column exists the selected group must have a single known year.
+
+These operations use local, constrained language patterns. They work with other columns too, for example “By region, what percentage of orders with cost <= 5 have profit < 0?” Unsupported percentage requests ask for clarification. Review the analytical plan before relying on a result.
+
+To reproduce the flight checks, use the [nycflights13 flights CSV](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/flights.csv) filtered to months 1–3 of 2013 (80,789 rows). Start Ollama and run `python -m benchmarks.flights /path/to/NYC-flights-Q1.csv`. The script submits eight questions through Flask and compares the results with independent calculations using Python's CSV and statistics libraries.
+
 ## Evaluation
 
 These are single runs on one synthetic file, using the same sample throughout development. The questions are correlated and the rules were tuned after observing failures. Results are descriptive and cannot establish general accuracy.

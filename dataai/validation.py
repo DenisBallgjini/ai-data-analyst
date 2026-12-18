@@ -12,6 +12,7 @@ from dataai.analysis import (
 )
 
 from dataai.anomaly import validate_anomaly_request
+from dataai.conditional import Clarify, explicit_filters, local_request, requested_bounds
 from dataai.correlation import validate_correlation_request
 from dataai.filtering import validate_filters
 from dataai.intent import inspect_intent
@@ -180,6 +181,25 @@ def validate_analysis_plan(
         str(column): detect_column_type(df[column])
         for column in df.columns
     }
+
+    try:
+        required = local_request(question, metadata)
+    except Clarify as exc:
+        raise SemanticValidationError(str(exc)) from exc
+    if required or tool in {"rate", "monthly_mean"}:
+        if required != plan.plan:
+            raise SemanticValidationError("The plan does not match the requested comparison.")
+        return plan
+
+    filters = arguments.get("filters", [])
+    for name, value in explicit_filters(question, metadata):
+        if not any(f["column"] == name and f["operator"] == "eq"
+                   and str(f["value"]).casefold() == str(value) for f in filters):
+            raise SemanticValidationError(f"Keep the requested {name} filter.")
+    for name, op, value in requested_bounds(question, metadata):
+        if not any(f["operator"] == op and f["value"] == value
+                   and (not name or f["column"] == name) for f in filters):
+            raise SemanticValidationError("Preserve the exact threshold and its inclusive or exclusive boundary.")
 
     intent = inspect_intent(question, metadata)
 

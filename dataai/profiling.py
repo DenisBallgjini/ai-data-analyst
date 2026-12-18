@@ -15,7 +15,7 @@ from config import PREVIEW_ROWS
 
 DATE_PATTERN = re.compile(
     r"^\d{4}[-/]\d{1,2}[-/]\d{1,2}"
-    r"(?:[ T]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$"
+    r"(?:[ T]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?$"
 )
 
 
@@ -70,6 +70,9 @@ def detect_date_columns(df: pd.DataFrame) -> pd.DataFrame:
         )
 
         if parsed.notna().sum() == len(non_null):
+            # Store UTC timestamps consistently for DuckDB calendar operations.
+            if isinstance(parsed.dtype, pd.DatetimeTZDtype):
+                parsed = parsed.dt.tz_convert("UTC").dt.tz_localize(None)
             result[column] = parsed
 
     return result
@@ -92,7 +95,7 @@ def detect_column_type(series: pd.Series) -> str:
     column_name = str(series.name).lower()
 
     identifier_name = (
-        column_name == "id"
+        column_name in {"id", "rownames", "row_number", "rownum", "row_index"}
         or column_name.endswith("_id")
         or column_name.startswith("id_")
         or column_name.endswith("_uuid")

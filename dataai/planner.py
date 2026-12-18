@@ -14,6 +14,7 @@ from config import (
     MAX_QUESTION_LENGTH,
 )
 
+from dataai.conditional import Clarify, LocalPlan, local_request
 from dataai.comparison import quarter_plan, quarter_request
 from dataai.intent import (
     QuestionIntent,
@@ -710,6 +711,15 @@ def generate_plan(
             ),
             start_time=start_time,
         )
+
+    try:
+        local = local_request(question, metadata)
+    except Clarify as exc:
+        return create_clarification(question, str(exc), start_time)
+    if local:
+        direct = LocalPlan(plan=local)
+        validate_analysis_plan(direct, df, question)
+        return PlanningResult(question, direct, 0, (time.perf_counter() - start_time) * 1000, [])
 
     comparison = quarter_request(question)
     if comparison:

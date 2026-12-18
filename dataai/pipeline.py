@@ -16,6 +16,7 @@ from dataai.analysis import (
 from dataai.anomaly import anomaly
 from dataai.correlation import correlation
 
+from dataai.conditional import Clarify, calculate_monthly, calculate_rate
 from dataai.comparison import explain_quarters, quarter_request
 from dataai.filtering import (
     filtered_describe,
@@ -64,6 +65,7 @@ class PipelineError(RuntimeError):
 # --------------------------------------------------
 
 SUPPORTED_TOOLS = frozenset({
+    "rate", "monthly_mean",
     "describe",
     "aggregate",
     "filter",
@@ -151,7 +153,11 @@ def execute_plan(
 
     arguments = plan.get_arguments()
 
-    if tool == "describe":
+    if tool == "rate":
+        result = calculate_rate(df, plan.plan)
+    elif tool == "monthly_mean":
+        result = calculate_monthly(df, plan.plan)
+    elif tool == "describe":
 
         calculate = filtered_describe if arguments.get("filters") else describe
         result = calculate(
@@ -307,6 +313,10 @@ def describe_execution(
             f"on {arguments['column']}."
         )
 
+    if tool == "rate":
+        return f"Computed matched / eligible separately by {arguments['group_by']}."
+    if tool == "monthly_mean":
+        return f"Computed monthly means of {arguments['metric']}."
     return "Analytical operation completed."
 
 
@@ -570,6 +580,13 @@ def analyze_question(
     # --------------------------------------------------
     # Controlled error handling
     # --------------------------------------------------
+
+    except Clarify as exc:
+        return build_pipeline_response(
+            analysis_id=analysis_id, timestamp=timestamp, question=safe_question,
+            status="clarification", start_time=start_time, activity=activity,
+            plan=plan, message=str(exc), planning_metrics=planning_metrics,
+        )
 
     except LLMBusyError:
 
