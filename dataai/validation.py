@@ -18,6 +18,8 @@ from dataai.filtering import validate_filters
 from dataai.intent import inspect_intent
 from dataai.profiling import detect_column_type
 from dataai.schemas import AnalysisPlan
+from dataai.requirements import extract
+from dataai.comparison import quarter_request
 from dataai.trends import validate_trend_request
 
 
@@ -72,7 +74,7 @@ def validate_filter_grounding(
         elif isinstance(value, (int, float)):
 
             numeric_values = re.findall(
-                r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])",
+                r"(?<![\w.])-?\d+(?:\.\d+)?(?!\w|\.\d)",
                 normalized_question.replace(",", ""),
             )
 
@@ -186,10 +188,16 @@ def validate_analysis_plan(
         required = local_request(question, metadata)
     except Clarify as exc:
         raise SemanticValidationError(str(exc)) from exc
-    if required or tool in {"rate", "monthly_mean"}:
+    if required or tool in {"rate", "monthly_mean", "count_rows"}:
         if required != plan.plan:
             raise SemanticValidationError("The plan does not match the requested comparison.")
         return plan
+
+    if not quarter_request(question):
+        try:
+            extract(question, df, metadata).check(tool, arguments)
+        except Clarify as exc:
+            raise SemanticValidationError(str(exc)) from exc
 
     filters = arguments.get("filters", [])
     for name, value in explicit_filters(question, metadata):

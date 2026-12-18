@@ -97,3 +97,15 @@ python -m benchmarks.run --paraphrases
 ```
 
 Automated tests use controlled model responses or local rules and can run without Ollama. The [CI workflow](.github/workflows/test.yml) installs dependencies, checks compatibility, runs pytest and checks JavaScript syntax. See [operating limits and deployment plan](docs/operations.md) for the browser checklist and hosting considerations.
+
+## Verifying the planner across datasets
+
+The planner matches explicit metrics, operations, grouping fields, ranking limits and filters against the uploaded schema. It uses normalized headers and checks categorical values against the data. Supported unambiguous forms compile locally. Model-generated plans also pass semantic validation before execution. The checks cover recognized requirements and cannot guarantee that every phrase was understood.
+
+- Correlations and outliers can use the same validated row filters as grouped calculations. Inspect the displayed subset and counts.
+- Row counts accept 2–12 numeric conditions connected entirely by AND or entirely by OR. Each row counts once. Mixed expressions require clarification.
+- Grouped rates use separate eligibility and outcome conditions. Use actual column names when terminology is ambiguous.
+- Ordinary analytics support at most two filters, one grouping column and one metric. A single answer cannot represent an arbitrary multi-step analysis.
+
+For the seven original diamond questions download [Seaborn diamonds.csv](https://github.com/mwaskom/seaborn-data/blob/master/diamonds.csv) and run
+`python -m benchmarks.diamonds /path/to/diamonds.csv`. The benchmark calculates reference results independently with Python's csv and statistics modules. These prompts were used in development and are regression checks. Tests in `tests/test_requirements.py` exercise other schemas, incomplete proposals and ambiguous requests.

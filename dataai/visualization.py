@@ -502,6 +502,9 @@ def generate_visualization(
         return correlation_chart(analysis)
 
     if tool == "anomaly":
+        if analysis.get("filters"):
+            from dataai.filtering import matched_frame
+            df = matched_frame(df, analysis["filters"])
         return anomaly_chart(analysis, df)
 
     if (

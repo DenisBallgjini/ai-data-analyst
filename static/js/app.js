@@ -174,6 +174,11 @@ function render(answer) {
   const rows = Array.isArray(a.result) ? a.result : [a.result];
   table('resultTable', rows);
   put('resultTableDescription', a.filters?.map(f=>[f.column,f.operator,f.value].join(' ')).join(' · ') || '');
+  if (a.tool === 'count_rows') {
+    const symbols = {eq:'=', gt:'>', gte:'≥', lt:'<', lte:'≤'};
+    put('resultTableDescription', a.conditions.map(c =>
+      [label(c.column), symbols[c.operator], c.value].join(' ')).join(' ' + a.logic.toUpperCase() + ' '));
+  }
   if (a.tool === 'rate') {
     const signs = {gte:'≥', lte:'≤', gt:'>', lt:'<', eq:'='};
     const rule = f => [label(f.column), signs[f.operator], f.value].join(' ');

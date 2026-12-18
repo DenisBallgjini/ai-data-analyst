@@ -34,9 +34,15 @@ class Monthly(StrictSchema):
     sort: Literal["chronological", "descending", "ascending"] = "chronological"
 
 
+class CountRows(StrictSchema):
+    tool: Literal["count_rows"] = "count_rows"
+    logic: Literal["and", "or"]
+    conditions: list[Condition]
+
+
 class LocalPlan(AnalysisPlan):
     """These operations require a complete local parse, never a model guess."""
-    plan: Rate | Monthly
+    plan: Rate | Monthly | CountRows
 
 
 class Clarify(ValueError):
@@ -74,11 +80,6 @@ def explicit_filters(question, metadata):
     if metadata.get("month") == "numeric":
         for number in re.findall(r"\bmonth\s+(\d{1,2})\b", text):
             yield "month", int(number)
-    for name in ("origin", "dest", "carrier"):
-        if metadata.get(name) not in {"categorical", "text"}:
-            continue
-        for value in re.findall(rf"\b{name}\s*(?:is\s+|=\s*)(\w+)\b", text):
-            yield name, value
     if "origin" in metadata:
         for code in re.findall(r"\bflights from ([A-Z]{3})\b", question):
             yield "origin", code.casefold()
@@ -94,9 +95,95 @@ def parse_condition(text, metadata):
     return Condition(column=match[1], operator=next(k for k in OPS if match[k]), value=value)
 
 
+def logical_count(text, metadata):
+    """Count rows once across a flat, explicitly specified boolean expression."""
+    hint = "Use explicit numeric tests joined by either AND or OR, for example count rows where a = 0 OR b = 0."
+    match = re.fullmatch(r"(?:how many|count)(?: \w+)? (?:where|with|have|satisfy|match) (.+)", text)
+    if not match:
+        raise Clarify(hint)
+    expression = match[1]
+    parenthesized = re.fullmatch(
+        r"(?:at least one |any )?(?:zero )?\w+ \(([^()]+)\)(?:\? count each \w+ only once)?",
+        expression)
+    if parenthesized:
+        expression = parenthesized[1]
+    if expression.startswith("(") and expression.endswith(")"):
+        expression = expression[1:-1]
+    connectors = set(re.findall(r"\b(and|or)\b", expression))
+    if len(connectors) != 1:
+        raise Clarify(hint)
+    logic = connectors.pop()
+    parts = expression.split(f" {logic} ")
+    if not 2 <= len(parts) <= 12:
+        raise Clarify(hint)
+    conditions = [parse_condition(re.sub(r"(?<=\w)(?=[<>=])", " ", part), metadata)
+                  for part in parts]
+    if parenthesized and "zero " in parenthesized[0] and any(
+            c.value != 0 or c.operator != "eq" for c in conditions):
+        raise Clarify(hint)
+    return CountRows(logic=logic, conditions=conditions)
+
+
+def normalize(question, metadata):
+    text = " ".join(question.casefold().split()).rstrip("?.")
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+    text = re.sub(r"[$€£](?=\d)", "", text)
+    aliases = {}
+    for name in metadata:
+        words = name.replace("_", " ")
+        plural = words[:-1] + "ies" if words.endswith("y") else words + "s"
+        for term in (words, plural):
+            if term not in metadata:
+                aliases.setdefault(term, set()).add(name)
+    if aliases:
+        pattern = "|".join(map(re.escape, sorted(aliases, key=len, reverse=True)))
+        def bind(match):
+            choices = aliases[match[0]]
+            if len(choices) != 1:
+                raise Clarify("Use the exact column name for " + match[0][:80] + ".")
+            return next(iter(choices))
+        text = re.sub(rf"\b(?:{pattern})\b", bind, text)
+    return text
+
+
+def generic_rate(text, metadata):
+    """Separate the population and outcome before binding their numeric columns."""
+    text = normalize(text, metadata)
+    numeric = {n for n, t in metadata.items() if t == "numeric"}
+    text = re.sub(r"^(.*?),? (?:by|for each|per) (\w+)$", r"by \2, \1", text)
+    match = re.fullmatch(
+        r"(?:for each|by|per) (\w+),? (?:among|of|for) (.+?), "
+        r"(?:what|which) (?:percentage|percent|share|fraction|proportion|%) (.+)", text)
+    if not match:
+        return None
+    dimension, cohort, outcome = match.groups()
+    if metadata.get(dimension) not in {"categorical", "text", "identifier"}:
+        raise Clarify("Select a categorical group column.")
+    cohort = re.sub(r"^\w+ (?:that |which )?(?:weighing|with|where|having|weigh) ", "", cohort)
+    postfix = re.fullmatch(rf"(.+? {NUMBER}) (\w+)", cohort)
+    if postfix and postfix[2] in numeric:
+        cohort = f"{postfix[2]} {postfix[1]}"
+    outcome = re.sub(r"^(?:have|had|has|are|also have) ", "", outcome)
+    # Use a synonym only when the literal field is absent and the mapping is unique.
+    for family in ({"cost", "price"}, {"mass", "weight"}, {"sales", "revenue"}):
+        name = outcome.split()[0]
+        if name in family and name not in metadata and len(family & numeric) == 1:
+            outcome = next(iter(family & numeric)) + outcome[len(name):]
+    return Rate(group_by=dimension, eligible=parse_condition(cohort, metadata),
+                outcome=parse_condition(outcome, metadata))
+
+
 def rate_plan(text, metadata):
-    hint = ("Specify a group, eligible rows and outcome. For example, "
-            "by origin, what percentage of flights with dep_delay >= 30 have arr_delay <= 0?")
+    parsed = generic_rate(text, metadata)
+    if parsed:
+        return parsed
+    groups = [n for n, kind in metadata.items() if kind == "categorical"]
+    numbers = [n for n, kind in metadata.items() if kind == "numeric"]
+    hint = "Specify a group, eligible rows and outcome."
+    if groups and len(numbers) >= 2:
+        hint += f" Example: by {groups[0]}, what percentage of rows with {numbers[0]} >= 1 have {numbers[1]} > 0?"
+    hint = hint[:290]
+    text = normalize(text, metadata)
     text = re.sub(r"[?.]? exclude missing arrival delays$", "", text)
     text = re.sub(r"origin airports?", "origin", text)
     text = re.sub(r"\b(?:what|which) (?:%|proportion) ", "what percentage ", text)
@@ -113,7 +200,7 @@ def rate_plan(text, metadata):
     text = re.sub(r"(\d+) (?:minutes?|mins?)\b", r"\1", text)
     match = re.fullmatch(
         r"(?:for each|by|per) (\w+),? (?:what )?(?:percentage|percent|share|fraction) "
-        r"of (?:flights |rows |orders |records |customers |transactions )?(?:that |which )?(?:with |where |having )?(.+?) "
+        r"of (?:\w+ (?=(?:that|which|with|where|having|arr_delay|dep_delay) ))?(?:that |which )?(?:with |where |having )?(.+?) "
         r"(?:have|had|has|also have|also had|satisfy|meet) (.+)", text)
     if not match or metadata.get(match[1]) not in {"categorical", "text", "identifier"}:
         raise Clarify(hint)
@@ -187,6 +274,8 @@ def local_request(question, metadata):
     text = " ".join(question.lower().split()).rstrip("?.")
     if re.search(r"\b(?:percent(?:age)?s?|ratio|proportion|fraction|share|rate)\b|%", text):
         return rate_plan(text, metadata)
+    if re.match(r"^(how many|count)\b", text) and re.search(r"\b(?:or|and)\b", text) and re.search(r"[<>=]", text):
+        return logical_count(text, metadata)
     has_pair = len(re.findall(r"\b(?:" + "|".join(MONTHS) + r"|month \d+)\b",
                               re.sub(r" \(month \d+\)", "", text))) >= 2
     monthly = re.search(r"\b(?:by month|monthly average|monthly mean)\b", text)

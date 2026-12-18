@@ -30,6 +30,7 @@ from dataai.schemas import (
     parse_analysis_plan,
 )
 
+from dataai.requirements import extract
 from dataai.validation import (
     SemanticValidationError,
     validate_analysis_plan,
@@ -112,10 +113,10 @@ trend:
 Calculate metrics across calendar periods.
 
 correlation:
-Measure the linear relationship between two numeric columns.
+Measure the linear relationship between two numeric columns. Preserve requested filters.
 
 anomaly:
-Detect statistical outliers in a numeric column.
+Detect statistical outliers in a numeric column. Preserve requested filters.
 
 clarify:
 Ask a short question when necessary information is missing.
@@ -731,7 +732,11 @@ def generate_plan(
                 start_time=start_time,
             )
     else:
-        direct = explicit_ranking(question, metadata) or explicit_scalar(question, df, metadata)
+        try:
+            direct = extract(question, df, metadata).compile()
+        except (Clarify, ValidationError) as exc:
+            return create_clarification(question, str(exc)[:280], start_time)
+        direct = direct or explicit_ranking(question, metadata) or explicit_scalar(question, df, metadata)
     if direct:
         validate_analysis_plan(direct, df, question)
         return PlanningResult(question, direct, 0, (time.perf_counter() - start_time) * 1000, [])

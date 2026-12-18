@@ -303,6 +303,15 @@ class FilterEngine(DataEngine):
 
         return where_clause, parameters
 
+    def count_conditions(self, conditions, logic):
+        """One SQL predicate per validated condition, one count per source row."""
+        separator = {"and": " AND ", "or": " OR "}[logic]
+        fragments = [self._build_conditions([condition]) for condition in conditions]
+        predicate = separator.join(f"({sql})" for sql, _ in fragments)
+        parameters = [value for _, values in fragments for value in values]
+        result = self._execute(f"SELECT COUNT(*) FROM dataset WHERE {predicate}", parameters)
+        return int(result.iloc[0, 0])
+
     def matching_count(
         self,
         filters: list[dict],

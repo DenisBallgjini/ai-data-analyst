@@ -261,6 +261,7 @@ class CorrelationPlan(StrictSchema):
     column_x: ColumnName
 
     column_y: ColumnName
+    filters: FilterList | None = None
 
     @model_validator(mode="after")
     def validate_distinct_columns(self):
@@ -284,6 +285,8 @@ class AnomalyPlan(StrictSchema):
     tool: Literal["anomaly"]
 
     column: ColumnName
+
+    filters: FilterList | None = None
 
     direction: AnomalyDirection = "both"
 

@@ -19,6 +19,8 @@ from dataai.correlation import correlation
 from dataai.conditional import Clarify, calculate_monthly, calculate_rate
 from dataai.comparison import explain_quarters, quarter_request
 from dataai.filtering import (
+    FilterEngine,
+    matched_frame,
     filtered_describe,
     filter_data,
     filtered_aggregate,
@@ -65,7 +67,7 @@ class PipelineError(RuntimeError):
 # --------------------------------------------------
 
 SUPPORTED_TOOLS = frozenset({
-    "rate", "monthly_mean",
+    "rate", "monthly_mean", "count_rows",
     "describe",
     "aggregate",
     "filter",
@@ -153,7 +155,22 @@ def execute_plan(
 
     arguments = plan.get_arguments()
 
-    if tool == "rate":
+    subset_filters = None
+    if tool in {"correlation", "anomaly"} and arguments.get("filters"):
+        subset_filters = arguments.pop("filters")
+        source_rows = len(df)
+        df = matched_frame(df, subset_filters)
+
+    if tool == "count_rows":
+        with FilterEngine(df) as engine:
+            count = engine.count_conditions(**arguments)
+        result = {
+            "tool": tool, "result": {"value": count}, "operation": "count", "column": "rows",
+            "comparison": [f"{count:,} of {len(df):,} rows matched. Each row was counted once."],
+            "metadata": {"source_rows": len(df), "matched_rows": count}, "warnings": [],
+            **arguments,
+        }
+    elif tool == "rate":
         result = calculate_rate(df, plan.plan)
     elif tool == "monthly_mean":
         result = calculate_monthly(df, plan.plan)
@@ -222,6 +239,9 @@ def execute_plan(
             "No execution handler exists for this tool."
         )
 
+    if subset_filters:
+        result["filters"] = subset_filters
+        result["metadata"].update(source_rows=source_rows, matched_rows=len(df))
     if not isinstance(result, dict):
         raise PipelineError(
             "The analytical tool returned an invalid result."
