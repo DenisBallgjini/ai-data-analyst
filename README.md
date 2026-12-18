@@ -1,0 +1,87 @@
+# DataAI
+
+Explore a CSV or Excel workbook on your Mac. Ask a question, inspect the calculation, then save an HTML report. DataAI runs the language model locally with Ollama and executes validated operations with Pandas and DuckDB.
+
+[Watch the 25-second walkthrough](docs/demo.mp4) · [Upload screen](docs/welcome.png) · [Dataset profile](docs/overview.png) · [Ranking](docs/ranking.png) · [Mobile view](docs/mobile.png)
+
+![Quarterly revenue comparison and regional changes on synthetic data](docs/comparison.png)
+
+## Run locally
+
+Tested with Python 3.12 on macOS and the Ollama model `llama3.2:3b`. Install [Python](https://www.python.org/downloads/) and [Ollama](https://ollama.com/download), then open the Ollama app. If you already have this repository, start in its directory and skip the clone.
+
+```bash
+git clone https://github.com/DenisBallgjini/ai-data-analyst.git
+cd ai-data-analyst
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+ollama pull llama3.2:3b
+python app.py
+```
+
+Open [the dashboard](http://127.0.0.1:5001). If the port is busy, run `DATAAI_PORT=5010 python app.py` and use port 5010. To select a different local model, set `DATAAI_MODEL` to an installed tag shown by `ollama list`. Restart Flask and refresh the browser after configuration changes.
+
+## Try the included sales data
+
+Upload [sales_data.csv](examples/sales_data.csv), a synthetic dataset with 10,000 rows. The overview shows types, completeness and sample records. Open Analysis or choose a suggested question.
+
+| Question | Reference answer |
+| --- | ---: |
+| What is the total revenue? | 9,915,771.63 |
+| What is the total revenue in Germany? | 2,359,916.82 |
+| What is the average profit in Germany? | 300.5221 |
+| Which product has the highest total revenue? | Laptop · 2,306,826.67 |
+| Why did revenue decrease last quarter? | Revenue rose by 740,180.67 in 2025 Q4 compared with Q3 |
+
+For a different breakdown, try **Compare revenue over the last two quarters by product**. The comparison uses the latest quarter present in the file. The quarter may be incomplete. The application adds up changes by group and makes no causal inference. A missing quarter prevents a direct comparison. The default breakdown uses region when available with at most 50 distinct values.
+
+Open **Execution details** to inspect the plan, elapsed time and activity. History stores the latest 20 analyses. Download reports before replacing the dataset or restarting the process.
+
+## How a question becomes an answer
+
+```mermaid
+flowchart LR
+  A[CSV or XLSX] --> B[Validation and profiling]
+  B --> C[Question and metadata]
+  C --> D{Explicit supported pattern?}
+  D -->|Yes| E[Local rule]
+  D -->|No| F[Ollama planner]
+  E --> G[Pydantic and semantic validation]
+  F --> G
+  G -->|Valid| H[Pandas and DuckDB]
+  G -->|Ambiguous| I[Clarification]
+  H --> J[Calculated findings]
+  J --> K[Dashboard and HTML export]
+  H --> L[Local Plotly charts]
+```
+
+- **Planning** uses exact patterns for selected rankings, filtered metrics and quarter comparisons. Other questions use a structured model response. The planner can retry once. The application supports one analytical tool per plan.
+- **Execution** handles descriptive statistics, grouped aggregation, filtered records, trends, Pearson correlation and IQR outliers. The model cannot submit arbitrary SQL or Python through the plan interface.
+- **Explanations** come from calculated findings. Ollama can select findings to display. If selection fails, deterministic findings remain available. A failed model planning call can still prevent an answer.
+- **Presentation** uses Flask, vanilla JavaScript and a locally distributed [Plotly.js 3.1.0](static/vendor/plotly.LICENSE) bundle. No chart CDN is needed at runtime.
+
+## Evaluation
+
+These are single runs on one synthetic file, using the same sample throughout development. The questions are correlated and the rules were tuned after observing failures. Results are descriptive and cannot establish general accuracy.
+
+| Run | Correct | Local rules | Ollama plans |
+| --- | ---: | ---: | ---: |
+| [Before explicit ranking support](benchmarks/baseline.json) | 45/50 | 20/20 | 25/30 |
+| [After ranking support](benchmarks/results.json) | 50/50 | 30/30 | 20/20 |
+| [Additional phrasings](benchmarks/paraphrases.json) | 8/10 | 0 | 8/10 |
+
+The final 50-case run had median planning-plus-execution times of 25 ms for rule-based questions and 765 ms for model questions, with 23,364 planning tokens in total. This excludes upload, chart rendering and optional finding selection. The two additional misses requested clarification for units sold and costs in Spain. Rephrasing with exact column names can help.
+
+The benchmark compares the tool, metric, operation and numerical answer with Pandas reference calculations. Rankings also check the winning label. It covers five numeric columns, simple statistics, filters and top rankings. It does not evaluate arbitrary business reasoning, every supported tool or model-written prose.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pip check
+python -m pytest -q
+# With Ollama running, regenerate the two current result files
+python -m benchmarks.run
+python -m benchmarks.run --paraphrases
+```
+
+Automated tests use controlled model responses or local rules and can run without Ollama. The [CI workflow](.github/workflows/test.yml) installs dependencies, checks compatibility, runs pytest and checks JavaScript syntax. See [operating limits and deployment plan](docs/operations.md) for the browser checklist and hosting considerations.
